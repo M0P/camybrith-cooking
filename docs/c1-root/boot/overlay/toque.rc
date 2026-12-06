@@ -1,0 +1,18 @@
+# Toque root helper (injected by Magisk as overlay.d/toque.rc).
+# Magisk's own setup, which the Magisk app would normally do: busybox in /data/adb/magisk.
+# Without it magiskd logs "Magisk environment incomplete" and loads no modules.
+on post-fs-data
+    mkdir /data/adb/magisk 0755 root root
+    copy ${MAGISKTMP}/magisk-busybox /data/adb/magisk/busybox
+    chmod 0755 /data/adb/magisk/busybox
+
+# Root-side helper: authorize this computer's adb key, open adb on TCP 5555, grant su to shell.
+service toque_adb /system/bin/sh ${MAGISKTMP}/toque_adb.sh
+    user root
+    group root system
+    seclabel u:r:su:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start toque_adb

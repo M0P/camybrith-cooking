@@ -1,0 +1,4 @@
+0644 overlay.d/toque.rc toque.rc
+0700 overlay.d/sbin/toque_adb.sh toque_adb.sh
+0600 overlay.d/sbin/toque_adb_keys toque_adb_keys
+0700 overlay.d/sbin/magisk-busybox magisk-busybox
