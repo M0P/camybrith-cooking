@@ -68,6 +68,14 @@ from Windows (with Ubuntu, see the guide), a Mac or Linux.
 Camybrith Cooking can also run on the **Connect** (SKMC 1200), as an **experimental** version: not
 tried on a real Connect yet. See [docs/CONNECT.en.md](docs/CONNECT.en.md).
 
+## Got a Smart C1 (Allwinner R818 board)?
+
+The app can drive the **SKMS 1200 C1** since 1.5.0 (thanks @topes1), but this guide cannot root it
+yet: the method involves opening the unit and FEL mode, and is being worked out by the community.
+Follow [issue #1](https://github.com/Tidusneo/camybrith-cooking/issues/1) and topes1's fork:
+[topes1/camybrith-cooking](https://github.com/topes1/camybrith-cooking). I have not checked these
+steps myself: at your own risk, and never share Lidl firmware images publicly.
+
 ## Let Claude guide you
 
 Prefer some company? The project ships a **ready-to-use assistant** for Claude: it knows the whole

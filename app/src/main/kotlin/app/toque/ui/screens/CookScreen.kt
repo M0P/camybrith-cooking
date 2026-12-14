@@ -248,13 +248,12 @@ class CookScreen(a: MainActivity, private val recipe: Recipe, startStep: Int) : 
         body.addView(session.gaugeCard(300), LinearLayout.LayoutParams(Ui.u(300), Ui.MATCH))
         card.addView(body, Ui.lp(Ui.MATCH, Ui.u(400), t = 16))
         session.onState = { st ->
-            // Cible atteinte : on passe tout seul à la quantité suivante si le poids ne bouge plus.
-            if (st == WeighState.OK) {
-                val idx = popupIndex
-                view.postDelayed({ if (popup === session && popupIndex == idx && session.state == WeighState.OK && popupIndex < popupQueue.size - 1) popupAdvance() }, 1_500)
-            }
+            // Cible atteinte : le bouton « Ensuite » est mis en avant, mais c'est l'utilisateur qui
+            // valide. Passer seul à la quantité suivante empêchait d'ajuster la première (issue #21).
+            highlightPopupNext(st == WeighState.OK)
         }
         refreshPopup()
+        highlightPopupNext(session.state == WeighState.OK)
         a.showOverlay(card, 820, dismissOnScrim = false)
     }
 
@@ -273,7 +272,16 @@ class CookScreen(a: MainActivity, private val recipe: Recipe, startStep: Int) : 
         if (popupIndex >= popupQueue.size - 1) { closeWeigh(); return }
         popupIndex++
         session.apply(popupQueue[popupIndex])
+        highlightPopupNext(session.state == WeighState.OK)
         refreshPopup()
+    }
+
+    /** Met en avant le bouton de la fenêtre de pesée quand la quantité en cours est atteinte. */
+    private fun highlightPopupNext(on: Boolean) {
+        val next = popupNext ?: return
+        next.background = Ui.pressable(Ui.round(if (on) Ui.ACCENT else Ui.SURFACE2, 26f), 26f)
+        Ui.buttonText(next)?.setTextColor(if (on) Ui.ON_ACCENT else Ui.TEXT)
+        Ui.buttonIcon(next)?.color = if (on) Ui.ON_ACCENT else Ui.TEXT
     }
 
     private fun closeWeigh() {

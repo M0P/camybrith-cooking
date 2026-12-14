@@ -65,6 +65,15 @@ Wi-Fi**, depuis Windows (avec Ubuntu, voir le guide), un Mac ou Linux.
 Camybrith Cooking peut aussi tourner sur le **Connect** (SKMC 1200), en version **expérimentale** :
 pas encore essayée sur un vrai Connect. Voir [docs/CONNECT.md](docs/CONNECT.md).
 
+## Tu as un Smart C1 (carte Allwinner R818) ?
+
+L'appli sait piloter le **SKMS 1200 C1** depuis la 1.5.0 (merci @topes1), mais ce guide ne sait pas
+encore le rooter : la méthode passe par l'ouverture du robot et le mode FEL, elle est mise au point
+par la communauté. Le suivi se fait dans [l'issue #1](https://github.com/Tidusneo/camybrith-cooking/issues/1)
+et dans le fork de topes1 : [topes1/camybrith-cooking](https://github.com/topes1/camybrith-cooking).
+Ces étapes ne sont pas vérifiées par moi : à tes risques, et ne partage jamais d'image du firmware
+Lidl en public.
+
 ## Se faire guider par Claude
 
 Tu préfères être accompagné ? Le projet fournit un **assistant prêt à l'emploi** pour Claude : il

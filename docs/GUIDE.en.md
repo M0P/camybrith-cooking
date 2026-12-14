@@ -278,10 +278,14 @@ you do not perform an unplanned "swipe".
 
 ### 4.3 Copy the files
 
-1. At startup, TWRP asks whether it may modify the system: choose **Keep Read Only**
-   (golden rule 3).
-2. Go to **Advanced**, then **File Manager**, then open the **cache** folder.
-3. For each of the four files (`boot.img`, `magisk.apk`, `navbar.apk`, `httpserver.apk`): tap the
+1. On some units, TWRP first shows a **"Swipe to Unlock"** screen with a **padlock**, after the
+   minute of black screen. That swipe is **safe**: it only unlocks the screen. Do it, lift your
+   finger, then move on quickly, as TWRP locks again after about a minute. The slider sits where
+   "Swipe to Allow Modifications" would be: read the text and look for the padlock before swiping.
+2. TWRP then asks whether it may modify the system: tap **Keep Read Only** (golden rule 3). The
+   only forbidden swipe is **"Swipe to Allow Modifications"**.
+3. Go to **Advanced**, then **File Manager**, then open the **cache** folder.
+4. For each of the four files (`boot.img`, `magisk.apk`, `navbar.apk`, `httpserver.apk`): tap the
    file, **Copy File**, choose the **sdcard** folder, **Select Folder**, then do the **Swipe to
    Confirm** (that one is safe). TWRP shows "Successful". Go back to the cache folder with
    **Back** for the next file.
@@ -410,8 +414,9 @@ Bridge".
 ### 7.3 Build and install the "ADB Wi-Fi" module
 
 This Magisk module makes ADB listen on Wi-Fi at every boot. It also registers **your** computer's
-key as authorized: on the Smart, the "Allow USB debugging?" dialog cannot show up on top of the
-Monsieur Cuisine app.
+key as authorized: on many Smart units, the "Allow USB debugging?" dialog cannot show up on top
+of the Monsieur Cuisine app. If it does show up on yours, check that the fingerprint is your key's,
+then accept.
 
 ```
 cd ~/camybrith-cooking
@@ -477,7 +482,9 @@ bash outils/animation.sh installer
 ~/platform-tools/adb -s 192.168.1.42:5555 reboot
 ```
 
-On reboot you see the Camybrith Cooking animation, then the app opens by itself. The stock
+On reboot you see the Camybrith Cooking animation, then the app opens by itself. If Android
+asks which app to use as the home screen (Monsieur Cuisine or Camybrith Cooking), choose
+**Camybrith Cooking**, then **Always**. The stock
 Monsieur Cuisine app stays installed, untouched.
 
 To switch the app to English: **Réglages**, **Langue · Language**, **English**.

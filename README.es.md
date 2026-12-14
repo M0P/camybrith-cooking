@@ -86,6 +86,15 @@ delicado, y se detiene si algo no cuadra. Habla español.
 Camybrith Cooking también puede funcionar en el **Connect** (SKMC 1200), de forma **experimental**:
 todavía no se ha probado en un Connect real. Ver [docs/CONNECT.en.md](docs/CONNECT.en.md).
 
+## ¿Tienes un Smart C1 (placa Allwinner R818)?
+
+La app puede controlar el **SKMS 1200 C1** desde la 1.5.0 (gracias @topes1), pero esta guía aún no
+sabe rootearlo: el método requiere abrir el robot y usar el modo FEL, y lo está afinando la
+comunidad. Sigue [la issue #1](https://github.com/Tidusneo/camybrith-cooking/issues/1) y el fork de
+topes1: [topes1/camybrith-cooking](https://github.com/topes1/camybrith-cooking). No he comprobado
+estos pasos yo mismo: bajo tu responsabilidad, y nunca compartas imágenes del firmware de Lidl en
+público.
+
 ## Lo que aporta
 
 * **Una interfaz pensada para la pantalla y el mando del robot**, fluida en su pequeña tableta.

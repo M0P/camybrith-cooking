@@ -281,10 +281,15 @@ grave tant que tu ne fais aucun « swipe » non prévu.
 
 ### 4.3 Copier les fichiers
 
-1. Au démarrage, TWRP demande s'il peut modifier le système : choisis **Keep Read Only**
-   (règle d'or n° 3).
-2. Va dans **Advanced**, puis **File Manager**, puis ouvre le dossier **cache**.
-3. Pour chacun des quatre fichiers (`boot.img`, `magisk.apk`, `navbar.apk`, `httpserver.apk`) :
+1. Sur certains robots, TWRP arrive d'abord sur un écran **« Swipe to Unlock »** avec un
+   **cadenas**, après la minute d'écran noir. Ce swipe-là est **sans danger** : il ne fait que
+   déverrouiller l'écran. Fais-le, lève le doigt, puis enchaîne vite, car TWRP se reverrouille au
+   bout d'une minute environ. Le curseur est au même endroit que celui de « Swipe to Allow
+   Modifications » : regarde bien le texte et le cadenas avant de glisser.
+2. TWRP demande ensuite s'il peut modifier le système : appuie sur **Keep Read Only** (règle
+   d'or n° 3). Le seul swipe interdit est **« Swipe to Allow Modifications »**.
+3. Va dans **Advanced**, puis **File Manager**, puis ouvre le dossier **cache**.
+4. Pour chacun des quatre fichiers (`boot.img`, `magisk.apk`, `navbar.apk`, `httpserver.apk`) :
    appuie sur le fichier, **Copy File**, choisis le dossier **sdcard**, **Select Folder**, puis fais
    le **Swipe to Confirm** (celui-là est sans danger). TWRP affiche « Successful ». Reviens avec
    **Back** dans le dossier cache pour le fichier suivant.
@@ -414,8 +419,9 @@ Sur Mac, remplace `linux` par `darwin` dans l'adresse. La dernière commande doi
 ### 7.3 Fabriquer et installer le module « ADB Wi-Fi »
 
 Ce module Magisk met l'ADB à l'écoute du Wi-Fi à chaque démarrage. Il enregistre aussi la clé de
-**ton** ordinateur comme autorisée : sur le Smart, la fenêtre « Autoriser le débogage ? » n'arrive
-pas à s'afficher par-dessus l'appli Monsieur Cuisine.
+**ton** ordinateur comme autorisée : sur beaucoup de Smart, la fenêtre « Autoriser le débogage ? »
+n'arrive pas à s'afficher par-dessus l'appli Monsieur Cuisine. Si elle s'affiche quand même chez
+toi, vérifie que l'empreinte est bien celle de ta clé, puis accepte.
 
 ```
 cd ~/camybrith-cooking
@@ -483,7 +489,9 @@ bash outils/animation.sh installer
 ~/platform-tools/adb -s 192.168.1.42:5555 reboot
 ```
 
-Au redémarrage, tu vois l'animation Camybrith Cooking, puis l'appli s'ouvre toute seule.
+Au redémarrage, tu vois l'animation Camybrith Cooking, puis l'appli s'ouvre toute seule. Si
+Android te demande quelle appli utiliser comme écran d'accueil (Monsieur Cuisine ou Camybrith
+Cooking), choisis **Camybrith Cooking**, puis **Toujours**.
 L'appli Monsieur Cuisine d'origine reste installée, intacte.
 
 Si l'appli fait des choses étranges (écran figé, plantage au bout de quelques secondes) : installe
