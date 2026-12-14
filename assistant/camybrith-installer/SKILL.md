@@ -42,8 +42,10 @@ https://github.com/Tidusneo/camybrith-cooking/blob/main/docs/GUIDE.en.md (or `GU
      experimental and untested, and that Toque (github.com/Wuki60/MrCuisineVibeConnect) is the
      proven choice there;
    * its Android system version (Monsieur Cuisine app: menu, Réglages, À propos). The guide was
-     tested on **V01.00.83 (June 2022)**. Another version is not a reason to stop, but say that
-     it is untested and insist even more on the backup;
+     tested on **V01.00.83 (June 2022)**. On **V01.00.95** the boot is locked (SP Flash Tool and
+     mtkclient are refused with DA_IMAGE_SIG_VERIFY_FAIL): stop there and explain that this
+     guide can't root it yet. Another version is not a reason to stop, but say that it is
+     untested and insist even more on the backup;
    * a **Windows PC** is available (SP Flash Tool needs it), plus a USB-A male to USB-A male cable
      with data wires and a small Torx screwdriver;
    * which computer they will use from step 7 on (Windows with Ubuntu WSL, Mac or Linux).
@@ -103,7 +105,13 @@ were upright and stretched over the whole screen. When the person sends a photo,
 the wanted button is on the upright interface, as fractions of width and height, and tell them
 where to touch on the physical screen in those same fractions, in plain words ("about a third
 from the left, near the bottom edge"). Proceed one tap at a time and ask for a new photo after
-each tap. The only swipe allowed is "Swipe to Confirm" for Copy File.
+each tap. Allowed swipes: "Swipe to Unlock" (padlock icon; some units boot TWRP locked, it only
+unlocks the screen, then tap Keep Read Only within the minute before it locks again) and "Swipe to
+Confirm" for Copy File. "Swipe to Allow Modifications" is never allowed: it sits at the same place as
+the unlock slider, so ask for a photo and check the text before any swipe. If Android asks which
+home app to use after the boot animation is installed, the person picks Camybrith Cooking, then
+Always. If the "Allow USB debugging?" dialog does appear, have them check the key fingerprint
+before accepting.
 
 ## When you can run commands yourself
 

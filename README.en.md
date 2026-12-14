@@ -12,11 +12,26 @@ scale itself, and keeps the official Monsieur Cuisine recipes.
 > "rooted", which probably voids the warranty and carries a small risk of making it unusable if a
 > step goes wrong. The guide is written to avoid that, with a full backup before touching anything,
 > but you do everything **at your own risk**. Tested on a Smart SKMS 1200 A1 (Android 8.1, system
-> version V01.00.83 from June 2022) in November 2026.
+> version V01.00.83 from June 2022) in November 2026. Newer A1 units on system version V01.00.95
+> seem locked: the guide's method doesn't work on them.
 
 <p align="center"><img src="docs/images/animation_demarrage.gif" width="560" alt="Camybrith Cooking boot animation"></p>
 
 <p align="center"><img src="docs/images/pesee-195g.gif" width="560" alt="Weighing: the bowl fills up on screen"><br><sub>Weighing for real: the bowl fills up on screen while you pour.</sub></p>
+
+## New in 1.5
+
+**Write or import your recipes from your phone, they land on the robot.** Paste the link of a
+Thermomix recipe (Cookomix, Yummix…): settings are converted for the Smart, and "100 g of flour"
+becomes a guided weighing. The app also speaks German. Full details:
+[CHANGELOG.md](CHANGELOG.md).
+
+| | |
+|---|---|
+| ![Editor on the robot](docs/images/editeur-reglages.png) | ![Imported recipe](docs/images/recette-importee.png) |
+| **Recipe editor**: scan the QR code with your phone | **Recipe imported from a link**, with its weighings |
+| <img src="docs/images/editeur-liste.png" width="200"> <img src="docs/images/editeur-pesee.png" width="200"> | ![Guided weighing](docs/images/pesee-importee.png) |
+| **On the phone**: your recipes and their steps | **Guided weighing** on the robot |
 
 | | |
 |---|---|
@@ -52,6 +67,14 @@ from Windows (with Ubuntu, see the guide), a Mac or Linux.
 
 Camybrith Cooking can also run on the **Connect** (SKMC 1200), as an **experimental** version: not
 tried on a real Connect yet. See [docs/CONNECT.en.md](docs/CONNECT.en.md).
+
+## Got a Smart C1 (Allwinner R818 board)?
+
+The app can drive the **SKMS 1200 C1** since 1.5.0 (thanks @topes1), but this guide cannot root it
+yet: the method involves opening the unit and FEL mode, and is being worked out by the community.
+Follow [issue #1](https://github.com/Tidusneo/camybrith-cooking/issues/1) and topes1's fork:
+[topes1/camybrith-cooking](https://github.com/topes1/camybrith-cooking). I have not checked these
+steps myself: at your own risk, and never share Lidl firmware images publicly.
 
 ## Let Claude guide you
 
@@ -94,7 +117,7 @@ another assistant and ask it to guide you step by step.
 ## Home Assistant
 
 Camybrith can send the robot's state to Home Assistant over MQTT (status, program, temperature,
-weight, time remaining, lid, alert), with automatic sensor discovery. Read only: nothing can start
+weight, time remaining, lid, alert, guided recipe with its photo and step), with automatic sensor discovery. Read only: nothing can start
 the robot remotely. See [docs/HOME-ASSISTANT.en.md](docs/HOME-ASSISTANT.en.md).
 
 ## Cooking safety
@@ -120,6 +143,7 @@ personnalisation/    your sounds, your logo, and the tools to make them
 core/                pure Kotlin logic, tested without Android (protocol, safety, recipes)
 commun/              code shared by the interface and the pilot
 pilote/              "motor pilot" app (app.toque.pilote)
+editeur/             web recipe editor (Ktor + Compose HTML), started by the app
 app/                 interface app (app.toque)
 ```
 
@@ -129,7 +153,7 @@ The APKs are built and published automatically by GitHub (**Actions** tab, **Rel
 build them on your computer: JDK 17, Android SDK, then
 
 ```
-./gradlew :core:test :pilote:assembleRelease :app:assembleRelease
+./gradlew :core:test :editeur:jvmTest :pilote:assembleRelease :app:assembleRelease
 ./gradlew -Pprudent=true :app:assembleRelease     # "prudente" (safe) version
 ```
 
@@ -137,6 +161,14 @@ The **fast** version ("rapide") is compiled ahead of time by Android before its 
 (that is what `outils/installer.sh` does): on this robot, Android's just-in-time compiler makes the
 interface crash. The **safe** version ("prudente") is never compiled: slower, but immune to that
 problem.
+
+To try the web recipe editor without the robot (http://localhost:8099, code 123456; recipes kept
+in the given folder; add `EDITEUR_LANG=es` or `en` for another language, `EDITEUR_DARK=1` for the
+dark theme):
+
+```
+EDITEUR_DEV=/tmp/recipes ./gradlew :editeur:jvmTest --tests app.toque.editeur.DevRun
+```
 
 ## Adding a language
 

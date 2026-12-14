@@ -58,6 +58,15 @@ Ces erreurs ont déjà coûté des robots à d'autres personnes. Relis-les avant
 
 * Un **Monsieur Cuisine Smart SKMS 1200 A1**. Le guide a été testé sur un exemplaire de 2021 avec
   Android 8.1 et la version système **V01.00.83** (juin 2022).
+
+  > ⚠️ **Vérifie ta version système avant tout** (appli Monsieur Cuisine : menu, Réglages, À propos).
+  > Les Smart A1 plus récents, en **V01.00.95** (fabriqués fin 2022 et après), ont un démarrage
+  > verrouillé : SP Flash Tool et mtkclient y sont refusés, la méthode de ce guide ne marche pas.
+  > Le **SKMS 1200 C1** (carte Allwinner R818) n'a pas encore de méthode de root connue non plus.
+  >
+  > Comment reconnaître un robot verrouillé : si SP Flash Tool s'arrête sur **STATUS_BROM_CMD_SEND_DA_FAIL**,
+  > ou mtkclient sur **DA_IMAGE_SIG_VERIFY_FAIL (0x2001)**, le démarrage sécurisé est actif et il faut
+  > s'arrêter là. Aucune solution logicielle connue (il faudrait la clé de signature du fabricant).
 * Un **PC sous Windows 10 ou 11**, avec environ **6 Go d'espace libre**. SP Flash Tool, l'outil qui
   lit et écrit la mémoire du robot, n'existe que sous Windows (et Linux).
 * Un câble **USB-A mâle vers USB-A mâle**, en **USB 2.0** de préférence (quelques euros). Attention :
@@ -272,10 +281,15 @@ grave tant que tu ne fais aucun « swipe » non prévu.
 
 ### 4.3 Copier les fichiers
 
-1. Au démarrage, TWRP demande s'il peut modifier le système : choisis **Keep Read Only**
-   (règle d'or n° 3).
-2. Va dans **Advanced**, puis **File Manager**, puis ouvre le dossier **cache**.
-3. Pour chacun des quatre fichiers (`boot.img`, `magisk.apk`, `navbar.apk`, `httpserver.apk`) :
+1. Sur certains robots, TWRP arrive d'abord sur un écran **« Swipe to Unlock »** avec un
+   **cadenas**, après la minute d'écran noir. Ce swipe-là est **sans danger** : il ne fait que
+   déverrouiller l'écran. Fais-le, lève le doigt, puis enchaîne vite, car TWRP se reverrouille au
+   bout d'une minute environ. Le curseur est au même endroit que celui de « Swipe to Allow
+   Modifications » : regarde bien le texte et le cadenas avant de glisser.
+2. TWRP demande ensuite s'il peut modifier le système : appuie sur **Keep Read Only** (règle
+   d'or n° 3). Le seul swipe interdit est **« Swipe to Allow Modifications »**.
+3. Va dans **Advanced**, puis **File Manager**, puis ouvre le dossier **cache**.
+4. Pour chacun des quatre fichiers (`boot.img`, `magisk.apk`, `navbar.apk`, `httpserver.apk`) :
    appuie sur le fichier, **Copy File**, choisis le dossier **sdcard**, **Select Folder**, puis fais
    le **Swipe to Confirm** (celui-là est sans danger). TWRP affiche « Successful ». Reviens avec
    **Back** dans le dossier cache pour le fichier suivant.
@@ -405,8 +419,9 @@ Sur Mac, remplace `linux` par `darwin` dans l'adresse. La dernière commande doi
 ### 7.3 Fabriquer et installer le module « ADB Wi-Fi »
 
 Ce module Magisk met l'ADB à l'écoute du Wi-Fi à chaque démarrage. Il enregistre aussi la clé de
-**ton** ordinateur comme autorisée : sur le Smart, la fenêtre « Autoriser le débogage ? » n'arrive
-pas à s'afficher par-dessus l'appli Monsieur Cuisine.
+**ton** ordinateur comme autorisée : sur beaucoup de Smart, la fenêtre « Autoriser le débogage ? »
+n'arrive pas à s'afficher par-dessus l'appli Monsieur Cuisine. Si elle s'affiche quand même chez
+toi, vérifie que l'empreinte est bien celle de ta clé, puis accepte.
 
 ```
 cd ~/camybrith-cooking
@@ -474,7 +489,9 @@ bash outils/animation.sh installer
 ~/platform-tools/adb -s 192.168.1.42:5555 reboot
 ```
 
-Au redémarrage, tu vois l'animation Camybrith Cooking, puis l'appli s'ouvre toute seule.
+Au redémarrage, tu vois l'animation Camybrith Cooking, puis l'appli s'ouvre toute seule. Si
+Android te demande quelle appli utiliser comme écran d'accueil (Monsieur Cuisine ou Camybrith
+Cooking), choisis **Camybrith Cooking**, puis **Toujours**.
 L'appli Monsieur Cuisine d'origine reste installée, intacte.
 
 Si l'appli fait des choses étranges (écran figé, plantage au bout de quelques secondes) : installe

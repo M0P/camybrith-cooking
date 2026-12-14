@@ -36,14 +36,15 @@ import app.toque.ui.WeighSession
  * eux partent ensemble, en un seul programme : la machine passe de l'un à l'autre sans arrêter
  * la lame (sauf changement de sens). La progression est mémorisée (reprise après coupure).
  */
-class CookScreen(a: MainActivity, private val recipe: Recipe, startStep: Int) : Screen(a) {
+class CookScreen(a: MainActivity, val recipe: Recipe, startStep: Int) : Screen(a) {
     override val title = recipe.title
     override val section = Section.RECIPES
     /** Aucun programme ne tourne : la recette attend la personne (pesée, geste, étape à lancer). */
     override val cookWaiting: Boolean get() = !a.snapshot.busy
     override val subtitle: String
         get() = if (recipe.steps.isEmpty()) "" else tr("Étape %d sur %d", index + 1, recipe.steps.size)
-    private var index = startStep.coerceIn(0, maxOf(0, recipe.steps.size - 1))
+    var index = startStep.coerceIn(0, maxOf(0, recipe.steps.size - 1))
+        private set
     private val reviewed = HashSet<Int>()
     private val done = HashSet<Int>()
     private var launchedStep = -1
@@ -119,6 +120,7 @@ class CookScreen(a: MainActivity, private val recipe: Recipe, startStep: Int) : 
         index = i
         a.prefs.guidedRecipe = recipe.id
         a.prefs.guidedStep = index
+        a.app.cooking = recipe to index
         render()
     }
 
@@ -248,13 +250,12 @@ class CookScreen(a: MainActivity, private val recipe: Recipe, startStep: Int) : 
         body.addView(session.gaugeCard(300), LinearLayout.LayoutParams(Ui.u(300), Ui.MATCH))
         card.addView(body, Ui.lp(Ui.MATCH, Ui.u(400), t = 16))
         session.onState = { st ->
-            // Cible atteinte : on passe tout seul à la quantité suivante si le poids ne bouge plus.
-            if (st == WeighState.OK) {
-                val idx = popupIndex
-                view.postDelayed({ if (popup === session && popupIndex == idx && session.state == WeighState.OK && popupIndex < popupQueue.size - 1) popupAdvance() }, 1_500)
-            }
+            // Cible atteinte : le bouton « Ensuite » est mis en avant, mais c'est l'utilisateur qui
+            // valide. Passer seul à la quantité suivante empêchait d'ajuster la première (issue #21).
+            highlightPopupNext(st == WeighState.OK)
         }
         refreshPopup()
+        highlightPopupNext(session.state == WeighState.OK)
         a.showOverlay(card, 820, dismissOnScrim = false)
     }
 
@@ -273,7 +274,16 @@ class CookScreen(a: MainActivity, private val recipe: Recipe, startStep: Int) : 
         if (popupIndex >= popupQueue.size - 1) { closeWeigh(); return }
         popupIndex++
         session.apply(popupQueue[popupIndex])
+        highlightPopupNext(session.state == WeighState.OK)
         refreshPopup()
+    }
+
+    /** Met en avant le bouton de la fenêtre de pesée quand la quantité en cours est atteinte. */
+    private fun highlightPopupNext(on: Boolean) {
+        val next = popupNext ?: return
+        next.background = Ui.pressable(Ui.round(if (on) Ui.ACCENT else Ui.SURFACE2, 26f), 26f)
+        Ui.buttonText(next)?.setTextColor(if (on) Ui.ON_ACCENT else Ui.TEXT)
+        Ui.buttonIcon(next)?.color = if (on) Ui.ON_ACCENT else Ui.TEXT
     }
 
     private fun closeWeigh() {
@@ -549,9 +559,13 @@ class CookScreen(a: MainActivity, private val recipe: Recipe, startStep: Int) : 
             }
         }
         if (mine && ps != null) {
-            ps.setTextColor(Ui.TEXT2)
+            ps.setTextColor(if (s.preheating && s.state == JobState.RUNNING) Ui.ACCENT else Ui.TEXT2)
             ps.text = when (s.state) {
-                JobState.RUNNING, JobState.STARTING -> tr("En cours… reste %s", Ui.clock(s.remainingMs))
+                JobState.RUNNING, JobState.STARTING -> when {
+                    s.preheating && s.preheatRemainingMs > 0L -> tr("Préchauffage… reste %s", Ui.clock(s.preheatRemainingMs))
+                    s.preheating -> tr("Préchauffage…")
+                    else -> tr("En cours… reste %s", Ui.clock(s.remainingMs))
+                }
                 JobState.STOPPING -> tr("Arrêt du moteur…")
                 JobState.PAUSED -> tr("En pause")
                 JobState.FINISHED -> tr("Terminé")

@@ -13,10 +13,25 @@ el calentamiento y la báscula, y conserva las recetas oficiales de Monsieur Cui
 > si un paso sale mal. La guía está escrita para evitarlo, con una copia de seguridad completa antes
 > de tocar nada, pero todo lo haces **bajo tu propia responsabilidad**. Probado en un Smart
 > SKMS 1200 A1 (Android 8.1, versión del sistema V01.00.83 de junio de 2022) en noviembre de 2026.
+> Los A1 más recientes con la versión V01.00.95 parecen bloqueados: el método de la guía no funciona en ellos.
 
 <p align="center"><img src="docs/images/animation_demarrage.gif" width="560" alt="Animación de arranque de Camybrith Cooking"></p>
 
 <p align="center"><img src="docs/images/pesee-195g.gif" width="560" alt="Pesaje: el vaso se llena en pantalla"><br><sub>El pesaje en directo: el vaso se llena en pantalla mientras viertes.</sub></p>
+
+## Novedades de la 1.5
+
+**Escribe o importa tus recetas desde el móvil y llegan al robot.** Pega el enlace de una receta
+Thermomix (Cookomix, Yummix…): los ajustes se convierten para el Smart y «100 g de harina» se
+convierte en un pesaje guiado. La app también habla alemán. Todos los detalles:
+[CHANGELOG.md](CHANGELOG.md).
+
+| | |
+|---|---|
+| ![Editor en el robot](docs/images/editeur-reglages.png) | ![Receta importada](docs/images/recette-importee.png) |
+| **Editor de recetas**: escanea el código QR con el móvil | **Receta importada desde un enlace**, con sus pesajes |
+| <img src="docs/images/editeur-liste.png" width="200"> <img src="docs/images/editeur-pesee.png" width="200"> | ![Pesaje guiado](docs/images/pesee-importee.png) |
+| **En el móvil**: tus recetas y sus pasos | **Pesaje guiado** en el robot |
 
 | | |
 |---|---|
@@ -71,6 +86,15 @@ delicado, y se detiene si algo no cuadra. Habla español.
 Camybrith Cooking también puede funcionar en el **Connect** (SKMC 1200), de forma **experimental**:
 todavía no se ha probado en un Connect real. Ver [docs/CONNECT.en.md](docs/CONNECT.en.md).
 
+## ¿Tienes un Smart C1 (placa Allwinner R818)?
+
+La app puede controlar el **SKMS 1200 C1** desde la 1.5.0 (gracias @topes1), pero esta guía aún no
+sabe rootearlo: el método requiere abrir el robot y usar el modo FEL, y lo está afinando la
+comunidad. Sigue [la issue #1](https://github.com/Tidusneo/camybrith-cooking/issues/1) y el fork de
+topes1: [topes1/camybrith-cooking](https://github.com/topes1/camybrith-cooking). No he comprobado
+estos pasos yo mismo: bajo tu responsabilidad, y nunca compartas imágenes del firmware de Lidl en
+público.
+
 ## Lo que aporta
 
 * **Una interfaz pensada para la pantalla y el mando del robot**, fluida en su pequeña tableta.
@@ -91,7 +115,7 @@ todavía no se ha probado en un Connect real. Ver [docs/CONNECT.en.md](docs/CONN
 ## Home Assistant
 
 Camybrith puede enviar el estado del robot a Home Assistant por MQTT (estado, programa,
-temperatura, peso, tiempo restante, tapa, alerta), con descubrimiento automático de los sensores.
+temperatura, peso, tiempo restante, tapa, alerta, receta guiada con su foto y su paso), con descubrimiento automático de los sensores.
 Solo lectura: nada puede poner en marcha el robot a distancia. Ver
 [docs/HOME-ASSISTANT.en.md](docs/HOME-ASSISTANT.en.md) (en inglés).
 

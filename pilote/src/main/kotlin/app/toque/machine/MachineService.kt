@@ -24,8 +24,8 @@ import app.toque.core.machine.MachineEvent
 import app.toque.core.machine.MachineLoop
 import app.toque.core.machine.MonotonicClock
 import app.toque.core.machine.RobotModel
-import app.toque.core.machine.TemperatureTable
 import app.toque.core.machine.RootSerialTransport
+import app.toque.core.machine.TemperatureTable
 import app.toque.core.machine.SimBoard
 import app.toque.core.machine.SimTransport
 import app.toque.core.machine.Snapshot
@@ -113,7 +113,7 @@ class MachineService : Service() {
                 val vendor = cfg.vendorPackage.ifBlank { model.vendorPackage }
                 ({ RootSerialTransport(dev, model.baud, vendor) })
             }
-            else -> if (model == RobotModel.SMART) {
+            else -> if (model.isSmart) {
                 val board = SmartSimBoard(MonotonicClock)
                 smartSim = board
                 ({ SmartSimTransport(board) })
@@ -159,6 +159,9 @@ class MachineService : Service() {
     private fun updateNotification(s: Snapshot) {
         val text = when {
             s.hasFault -> tr("Alerte : %s", s.faultMessage)
+            s.state == JobState.RUNNING && s.preheating ->
+                if (s.preheatRemainingMs > 0L) tr("%s · préchauffage %s", s.jobLabel, formatClock(s.preheatRemainingMs))
+                else tr("%s · préchauffage…", s.jobLabel)
             s.state == JobState.RUNNING -> tr("%s · reste %s", s.jobLabel, formatClock(s.remainingMs))
             s.state == JobState.PAUSED -> tr("%s en pause", s.jobLabel)
             else -> s.link.label + if (s.transportName.isNotEmpty()) " · ${s.transportName}" else ""

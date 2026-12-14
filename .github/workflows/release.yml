@@ -58,7 +58,7 @@ jobs:
           mkdir -p dist
           b=""
           [ -n "$s" ] && b="-Pbeta=${GITHUB_SHA::7}"
-          ./gradlew --no-daemon $b :core:test :pilote:assembleRelease :app:assembleRelease
+          ./gradlew --no-daemon $b :core:test :editeur:jvmTest :pilote:assembleRelease :app:assembleRelease
           p=$(grep -oP 'versionName = "\K[^"]+' pilote/build.gradle.kts)
           cp pilote/build/outputs/apk/release/pilote-release.apk "dist/Camybrith-pilote-$p$s.apk"
           cp app/build/outputs/apk/release/app-release.apk "dist/Camybrith-$v$s-rapide.apk"

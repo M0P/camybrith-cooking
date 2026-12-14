@@ -17,15 +17,18 @@ import android.widget.TextView
 import app.toque.Prefs
 import app.toque.Sounds
 import app.toque.core.machine.RootShell
+import app.toque.core.ring.KnobDebounce
 import app.toque.recipes.FileImport
 import app.toque.ToqueApp
 import app.toque.core.i18n.I18n
 import app.toque.core.i18n.tr
 import app.toque.core.machine.EndCue
 import app.toque.core.machine.EventType
+import app.toque.core.machine.JobKind
 import app.toque.core.machine.JobSpec
 import app.toque.core.machine.MachineEvent
 import app.toque.core.machine.PauseReason
+import app.toque.core.machine.Programs
 import app.toque.core.machine.SafetyPolicy
 import app.toque.core.machine.Snapshot
 import app.toque.core.machine.Verdict
@@ -33,6 +36,7 @@ import app.toque.core.ring.RingColour
 import app.toque.recipes.LidlSync
 import app.toque.recipes.SyncService
 import app.toque.update.Updater
+import app.toque.ui.screens.CookScreen
 import app.toque.ui.screens.HomeScreen
 import app.toque.ui.screens.ManualScreen
 import app.toque.ui.screens.ProgramsScreen
@@ -65,6 +69,8 @@ class MainActivity : Activity() {
     /** Le geste qui réveille l'écran ne doit pas aussi appuyer sur un bouton. */
     private var swallowGesture = false
     private var lastWeightG = Int.MIN_VALUE
+    /** Poids en attente de confirmation : un changement ne réveille qu'après deux lectures d'accord. */
+    private var pendingWeightG = Int.MIN_VALUE
     private var lastLidOpen: Boolean? = null
     /** Son « compte » : il part quand il reste sa durée, pour finir pile avec le programme. */
     private val endCue = EndCue()
@@ -128,6 +134,7 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (preparing) return super.dispatchTouchEvent(ev)
         if (sleeping && ev.actionMasked == MotionEvent.ACTION_DOWN) {
             wakeScreen()
             swallowGesture = true
@@ -145,15 +152,24 @@ class MainActivity : Activity() {
         private set
     private var toastView: View? = null
     private var lastKnobMs = 0L
+    /** Crans parasites de la molette tournée vite (voir [KnobDebounce]). */
+    private val knobFilter = KnobDebounce()
     var knobListener: ((KeyEvent) -> Unit)? = null
 
     val prefs: Prefs get() = app.prefs
     val machine get() = app.machine
     val snapshot: Snapshot get() = app.machine.snapshot
 
+    /** Vrai pendant la compilation de l'appli (voir CompileGuard) : écran d'attente seulement. */
+    private var preparing = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         app = ToqueApp.of(this)
+        if (app.prepare(this)) {
+            preparing = true
+            return
+        }
         val dm = resources.displayMetrics
         Ui.init(dm.widthPixels, dm.heightPixels)
         Ui.loadFonts(this)
@@ -286,12 +302,15 @@ class MainActivity : Activity() {
             if (Ui.Theme.of(prefs.theme) != Ui.Theme.AUTO) return
             if (Ui.resolve(Ui.Theme.AUTO) == Ui.theme) return
             if (stack.size != 1 || snapshot.busy || overlay.visibility == View.VISIBLE) return
+            // Écran en veille : on attend le prochain réveil, une recréation le rallumerait (issue #20).
+            if (sleeping) return
             reopenSection = stack.first().section
             recreate()
         }
     }
 
     override fun onStart() {
+        if (preparing) { super.onStart(); return }
         super.onStart()
         unsubscribe = app.machine.onSnapshot { s -> dispatchSnapshot(s) }
         unsubscribeEvents = app.machine.onEvent { e -> onMachineEvent(e) }
@@ -306,9 +325,28 @@ class MainActivity : Activity() {
     private fun dispatchSnapshot(s: Snapshot) {
         // Quelqu'un pèse, ouvre le couvercle, ou une cuisson tourne : ce n'est pas l'inactivité.
         // La balance bouge de quelques grammes au repos : seul un vrai ajout ou retrait compte.
-        val weighing = lastWeightG != Int.MIN_VALUE && kotlin.math.abs(s.weightG - lastWeightG) >= WAKE_WEIGHT_G
+        // Un changement n'est réel que confirmé par la lecture suivante : un pic d'un instant (trame
+        // parasite, issue #2) ne réveille jamais l'écran, même si sa valeur a l'air réaliste.
+        val w = s.weightG
+        var weighing = false
+        when {
+            lastWeightG == Int.MIN_VALUE -> lastWeightG = w
+            kotlin.math.abs(w - lastWeightG) >= WAKE_WEIGHT_G -> {
+                if (pendingWeightG != Int.MIN_VALUE && kotlin.math.abs(w - pendingWeightG) < WAKE_WEIGHT_G) {
+                    weighing = true
+                    lastWeightG = w
+                    pendingWeightG = Int.MIN_VALUE
+                } else {
+                    pendingWeightG = w // à confirmer par la lecture suivante
+                }
+            }
+            else -> {
+                // Retour près du poids de référence : le changement n'a pas tenu.
+                pendingWeightG = Int.MIN_VALUE
+                lastWeightG = w
+            }
+        }
         val lid = lastLidOpen != null && lastLidOpen != s.lidOpen
-        lastWeightG = s.weightG
         lastLidOpen = s.lidOpen
         when {
             s.busy -> wakeScreen("cuisson en cours")
@@ -340,24 +378,29 @@ class MainActivity : Activity() {
     }
 
     override fun onResume() {
+        if (preparing) { super.onResume(); return }
         super.onResume()
         immersive()
         prefs.returnBubble = false
         ReturnBubble.stop(this)
         if (prefs.vendorSession) endVendorSession()
+        if (!app.machine.connected) app.machine.connect()
     }
 
     override fun onStop() {
+        if (preparing) { super.onStop(); return }
         unsubscribe?.invoke()
         unsubscribeEvents?.invoke()
         main.removeCallbacks(themeCheck)
         main.removeCallbacks(sleepCheck)
-        wakeScreen("appli en arrière-plan")
+        // Une recréation (thème, langue) n'est pas un vrai passage en arrière-plan : pas de réveil (issue #20).
+        if (!isChangingConfigurations) wakeScreen("appli en arrière-plan")
         KnobLight.release()
         super.onStop()
     }
 
     override fun onDestroy() {
+        if (preparing) { super.onDestroy(); return }
         Ui.tapSound = {}
         sounds.release()
         super.onDestroy()
@@ -365,6 +408,7 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (preparing) return
         if (hasFocus) immersive()
     }
 
@@ -444,6 +488,7 @@ class MainActivity : Activity() {
         rail.select(stack.firstOrNull()?.section)
         s.onShow()
         s.onSnapshot(snapshot)
+        app.cooking = stack.filterIsInstance<CookScreen>().lastOrNull()?.let { it.recipe to it.index }
     }
 
     fun refreshTitle() {
@@ -451,6 +496,7 @@ class MainActivity : Activity() {
     }
 
     override fun onBackPressed() {
+        if (preparing) return
         if (overlay.visibility == View.VISIBLE) {
             closeOverlay()
             return
@@ -461,6 +507,7 @@ class MainActivity : Activity() {
     // ------------------------------------------------------------------ bouton rotatif
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (preparing) return super.dispatchKeyEvent(event)
         if (sleeping) {
             if (event.action == KeyEvent.ACTION_DOWN) wakeScreen("molette")
             return true
@@ -479,8 +526,13 @@ class MainActivity : Activity() {
             }
             val s = current
             if (s != null && currentFocus !is android.widget.EditText) {
-                if (left && s.onKnob(-1)) return true
-                if (right && s.onKnob(1)) return true
+                if (left || right) {
+                    val steps = knobFilter.feed(if (right) 1 else -1, event.eventTime)
+                    if (steps == 0) return true
+                    var handled = false
+                    repeat(kotlin.math.abs(steps)) { handled = s.onKnob(if (steps > 0) 1 else -1) || handled }
+                    if (handled) return true
+                }
                 if (press && s.onKnobPress()) return true
             }
         }
@@ -488,6 +540,7 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        if (preparing) return super.dispatchGenericMotionEvent(event)
         if (sleeping) {
             if (event.action == MotionEvent.ACTION_SCROLL) wakeScreen("molette")
             return true
@@ -514,6 +567,18 @@ class MainActivity : Activity() {
         current?.onEvent(e)
         when (e.type) {
             EventType.JOB_STARTED -> { cuePlayed = false; sound(Sounds.Kind.START) }
+            EventType.PREHEAT_DONE -> {
+                sound(Sounds.Kind.WEIGH_OK)
+                if (snapshot.kind == JobKind.STEAM) {
+                    infoDialog(
+                        tr("Prêt pour la cuisson vapeur"),
+                        tr("Le préchauffage est terminé, prêt pour la cuisson vapeur."),
+                        icon = Icon.Kind.STEAM,
+                    )
+                } else {
+                    toast(tr("Préchauffage terminé"), Ui.OK)
+                }
+            }
             EventType.JOB_FINISHED -> {
                 sound(Sounds.Kind.END)
                 val length = sounds.lengthMs(Sounds.Kind.COUNTDOWN)
@@ -616,11 +681,66 @@ class MainActivity : Activity() {
         showOverlay(card, 620)
     }
 
+    /** Dialogue d'information (un seul bouton OK). */
+    fun infoDialog(title: String, message: String, ok: String = "OK", icon: Icon.Kind = Icon.Kind.STEAM) {
+        val card = Ui.vertical(this)
+        card.background = Ui.round(Ui.SURFACE, 26f)
+        card.setPadding(Ui.u(28), Ui.u(24), Ui.u(28), Ui.u(22))
+        val head = Ui.horizontal(this)
+        head.addView(Ui.badge(this, icon, Ui.ACCENT, Ui.ACCENT_SOFT, 44),
+            LinearLayout.LayoutParams(Ui.u(44), Ui.u(44)).apply { rightMargin = Ui.u(14) })
+        head.addView(Ui.title(this, title, 25f), LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
+        card.addView(head)
+        card.addView(Ui.text(this, message, 17f, Ui.TEXT2).apply { setLineSpacing(0f, 1.22f) }, Ui.lp(t = 14, b = 22))
+        val row = Ui.horizontal(this, Gravity.END or Gravity.CENTER_VERTICAL)
+        row.addView(Ui.button(this, ok, Ui.Style.PRIMARY, Icon.Kind.CHECK, height = 52) { closeOverlay() })
+        card.addView(row)
+        showOverlay(card, 620)
+    }
+
+    /** Choix de préchauffage avant la cuisson vapeur (identique au Monsieur Cuisine Smart). */
+    private fun askSteamPreheat(spec: JobSpec, onHotConfirmed: () -> Unit, done: (Verdict) -> Unit) {
+        val card = Ui.vertical(this)
+        card.background = Ui.round(Ui.SURFACE, 26f)
+        card.setPadding(Ui.u(28), Ui.u(24), Ui.u(28), Ui.u(24))
+        val head = Ui.horizontal(this)
+        head.addView(Ui.badge(this, Icon.Kind.STEAM, Ui.ACCENT, Ui.ACCENT_SOFT, 44),
+            LinearLayout.LayoutParams(Ui.u(44), Ui.u(44)).apply { rightMargin = Ui.u(14) })
+        head.addView(Ui.title(this, tr("Préchauffer d'abord ?"), 25f), LinearLayout.LayoutParams(0, Ui.WRAP, 1f))
+        val close = FrameLayout(this)
+        close.background = Ui.pressable(Ui.round(Ui.SURFACE2, 21f), 21f)
+        close.addView(Icon(this, Icon.Kind.CLOSE, Ui.TEXT).apply { strokeWidth = 2.2f }, Ui.flp(Ui.u(18), Ui.u(18), Gravity.CENTER))
+        close.isClickable = true
+        close.contentDescription = tr("Fermer")
+        close.tap { closeOverlay() }
+        head.addView(close, LinearLayout.LayoutParams(Ui.u(42), Ui.u(42)))
+        card.addView(head)
+        card.addView(Ui.text(this, tr("Voulez-vous d'abord préchauffer votre bol ?"), 17f, Ui.TEXT2)
+            .apply { setLineSpacing(0f, 1.22f) }, Ui.lp(t = 14, b = 22))
+        card.addView(Ui.button(this, tr("Oui, préchauffer"), Ui.Style.PRIMARY, Icon.Kind.STEAM, height = 56, textSize = 18f) {
+            closeOverlay()
+            launchJob(spec.copy(preheat = true, preheatDurationMs = Programs.STEAM_PREHEAT_MS), onHotConfirmed, done)
+        }, Ui.lp(Ui.MATCH, Ui.WRAP))
+        card.addView(Ui.button(this, tr("Non, sans préchauffer"), Ui.Style.SECONDARY, Icon.Kind.PLAY, height = 56, textSize = 18f) {
+            closeOverlay()
+            launchJob(spec.copy(preheat = false, preheatDurationMs = 0L), onHotConfirmed, done)
+        }, Ui.lp(Ui.MATCH, Ui.WRAP, t = 12))
+        showOverlay(card, 600)
+    }
+
     /**
-     * Démarre un programme ; si le contenu est chaud, demande d'abord la confirmation
-     * de mixage (comme l'appli d'origine, mais avant tout mouvement).
+     * Démarre un programme ; pour la vapeur, demande d'abord s'il faut préchauffer (comme le
+     * Monsieur Cuisine Smart) ; si le contenu est chaud, demande la confirmation de mixage.
      */
     fun startJob(spec: JobSpec, onHotConfirmed: () -> Unit = {}, done: (Verdict) -> Unit = {}) {
+        if (spec.kind == JobKind.STEAM && spec.smartProgram.isEmpty() && !spec.preheat) {
+            askSteamPreheat(spec, onHotConfirmed, done)
+            return
+        }
+        launchJob(spec, onHotConfirmed, done)
+    }
+
+    private fun launchJob(spec: JobSpec, onHotConfirmed: () -> Unit, done: (Verdict) -> Unit) {
         machine.start(spec) { v ->
             if (!v.ok && v.has(SafetyPolicy.HOT_BLEND) && v.violations.size == 1) {
                 confirm(
