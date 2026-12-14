@@ -320,7 +320,7 @@
   "Poids à atteindre": "Zielgewicht",
   "Pont série arrêté (code %d) %s": "Serielle Brücke gestoppt (Code %d) %s",
   "Pour %d %s": "Für %d %s",
-  "Pour mettre vos propres sons, déposez dans %s des fichiers .wav, .ogg ou .mp3 nommés demarrage, debut, fin, recette, alerte, pause, appui, pesee ou trop, puis rechargez.": "Für eigene Töne legen Sie .wav-, .ogg- oder .mp3-Dateien mit den Namen demarrage, debut, fin, recette, alerte, pause, appui, pesee oder trop in %s ab und laden Sie sie dann neu.",
+  "Pour mettre vos propres sons, déposez dans %s des fichiers .wav, .ogg ou .mp3 nommés demarrage, debut, fin, recette, alerte, pause, appui, pesee, trop ou compte, puis rechargez.": "Für eigene Töne legen Sie .wav-, .ogg- oder .mp3-Dateien mit den Namen demarrage, debut, fin, recette, alerte, pause, appui, pesee, trop oder compte in %s ab und laden Sie sie dann neu.",
   "Presque : %d g": "Fast: noch %d g",
   "Presque : %s": "Fast: noch %s",
   "Programme": "Programm",
