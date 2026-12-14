@@ -5,7 +5,7 @@ import android.graphics.BitmapFactory
 import java.io.ByteArrayOutputStream
 import java.io.File
 
-/** Photos envoyées par l'éditeur web : réduites, redressées et réencodées en JPEG sur le robot. */
+/** Photos envoyées par l'éditeur web : réduites et réencodées en JPEG sur le robot. */
 object Photos {
     /** Photo d'une recette pour MQTT : JPEG de [maxHeight] pixels de haut au plus, en base64. */
     fun base64Jpeg(file: File, maxHeight: Int = 400): String? {
