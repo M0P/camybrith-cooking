@@ -18,8 +18,8 @@ android {
         // Version prudente (tout interprété, -Pprudent=true) : numéro au-dessus de la rapide, pour
         // pouvoir l'installer par-dessus en cas d'anomalie du compilateur.
         val prudent = (project.findProperty("prudent") as String?) == "true"
-        versionCode = if (prudent) 78 else 77
-        versionName = if (prudent) "1.5.4-prudente" else "1.5.4-rapide"
+        versionCode = if (prudent) 80 else 79
+        versionName = if (prudent) "1.5.5-prudente" else "1.5.5-rapide"
         // Bêta (branche beta, -Pbeta=<commit>, voir docs/BETA.md) : le commit s'ajoute au nom de
         // version (« 1.4.2-rapide-beta-6eb3b1d ») pour que l'appli reconnaisse la bêta installée.
         (project.findProperty("beta") as String?)?.takeIf { it.isNotBlank() }?.let { versionNameSuffix = "-beta-$it" }

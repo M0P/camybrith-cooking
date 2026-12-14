@@ -2,6 +2,38 @@
 
 🇫🇷 Français, puis 🇬🇧 English.
 
+## 1.5.5
+
+### Pesée, veille et Home Assistant
+
+* **Pesée à plusieurs quantités** : la fenêtre ne passe plus toute seule à la quantité suivante.
+  Quand la quantité est atteinte, le bouton « Ensuite » est mis en avant, et c'est toi qui valides :
+  tu peux encore ajouter ou retirer quelques grammes. Merci à @ShonoxyX (issue #21).
+* **Thème automatique** : l'écran ne se rallume plus à 7 h et à 20 h. Le changement de thème attend
+  le prochain réveil, et une reconstruction de l'interface ne compte plus comme un réveil. Merci à
+  @ShonoxyX pour le diagnostic (issue #20).
+* **Home Assistant** : la recette guidée en cours est publiée en MQTT (titre, état, étape, texte de
+  l'étape et photo). Merci à @miguelangellv (PR #12).
+* **Guide** : écran « Swipe to Unlock » de TWRP (sans danger), choix de l'écran d'accueil après
+  l'animation, fenêtre « Autoriser le débogage ? ». Merci à @pierredf31-tech (issue #19).
+* **Smart C1** : le README renvoie vers le suivi de la méthode de root de la communauté.
+
+🇬🇧
+
+### Weighing, sleep and Home Assistant
+
+* **Multi-quantity weighing**: the popup no longer moves to the next quantity on its own. Once the
+  quantity is reached, the "Next" button is highlighted and you confirm it yourself, so you can still
+  add or remove a few grams. Thanks to @ShonoxyX (issue #21).
+* **Automatic theme**: the screen no longer wakes up at 7:00 and 20:00. The theme switch waits for
+  the next wake-up, and rebuilding the interface no longer counts as a wake-up. Thanks to @ShonoxyX
+  for the diagnosis (issue #20).
+* **Home Assistant**: the guided recipe in progress is published over MQTT (title, state, step,
+  step text and photo). Thanks to @miguelangellv (PR #12).
+* **Guide**: TWRP "Swipe to Unlock" screen (safe), choosing the home app after the boot animation,
+  the "Allow USB debugging?" dialog. Thanks to @pierredf31-tech (issue #19).
+* **Smart C1**: the README links to the community's root method tracking.
+
 ## 1.5.4
 
 ### Molette, vapeur et sous-vide
