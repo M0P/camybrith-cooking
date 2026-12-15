@@ -2,6 +2,26 @@
 
 🇫🇷 Français, puis 🇬🇧 English.
 
+## 1.5.5.1
+
+### Mise en veille sans module, mises à jour
+
+* **Mise en veille** : l'écran s'éteint par Android lui-même, sans module Magisk ni écriture
+  debugfs (`dispdbg`) ; si le système refuse, l'écran reste allumé.
+* **Mises à jour** : l'appli interroge par défaut notre dépôt GitHub (M0P) et propose son dernier
+  release ; le dépôt principal reste sélectionnable.
+* **Numéro de version** : `1.5.5.1` = version 1.5.5 du dépôt principal + notre propre correctif.
+
+🇬🇧
+
+### Screen-off without a module, updates
+
+* **Screen off**: Android itself turns the screen off, with no Magisk module and no debugfs write
+  (`dispdbg`); if the system refuses, the screen stays on.
+* **Updates**: the app now checks our own GitHub repository (M0P) by default and offers its latest
+  release; the main repository remains selectable.
+* **Version number**: `1.5.5.1` = version 1.5.5 of the main repository + our own patch.
+
 ## 1.5.5
 
 ### Pesée, veille et Home Assistant

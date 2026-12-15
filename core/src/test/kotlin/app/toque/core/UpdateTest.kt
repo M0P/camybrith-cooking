@@ -142,4 +142,42 @@ class UpdateTest {
         assertNull(mine.apkUrl)
         assertNull(mine.pilotUrl)
     }
+
+    @Test fun fourPartVersionIsNewerThanItsThreePartBase() {
+        assertTrue(Releases.isNewer("v1.5.5.1", "1.5.5"))
+        assertFalse(Releases.isNewer("1.5.5", "1.5.5.1"))
+    }
+
+    @Test fun fourPartVersionCompareAndPrudenteVariant() {
+        assertTrue(Releases.compare("1.5.5.1-rapide", "1.5.5") > 0)
+        assertEquals("prudente", Releases.variantOf("1.5.5.1-prudente"))
+    }
+
+    @Test fun fourPartReleaseFromMyRepositoryPicksVariantAndAcceptsOwnLinks() {
+        val repo = "M0P/camybrith-cooking"
+        val rapideApk = "https://github.com/$repo/releases/download/v1.5.5.1/Camybrith-1.5.5.1-rapide.apk"
+        val prudenteApk = "https://github.com/$repo/releases/download/v1.5.5.1/Camybrith-1.5.5.1-prudente.apk"
+        val pilot = "https://github.com/$repo/releases/download/v1.5.5.1/Camybrith-pilote-1.2.apk"
+        val json = """
+            {"tag_name":"v1.5.5.1","name":"Camybrith Cooking 1.5.5.1","body":"",
+             "assets":[
+               {"name":"Camybrith-1.5.5.1-prudente.apk","size":22,"browser_download_url":"$prudenteApk"},
+               {"name":"Camybrith-1.5.5.1-rapide.apk","size":11,"browser_download_url":"$rapideApk"},
+               {"name":"Camybrith-pilote-1.2.apk","size":5,"browser_download_url":"$pilot"}
+             ]}
+        """.trimIndent()
+
+        val fast = Releases.parse(json, "rapide", repo)
+        assertEquals("v1.5.5.1", fast.tag)
+        assertEquals("1.5.5.1", fast.version)
+        assertEquals("Camybrith-1.5.5.1-rapide.apk", fast.apkName)
+        assertEquals(rapideApk, fast.apkUrl)
+        assertEquals("Camybrith-pilote-1.2.apk", fast.pilotName)
+        assertEquals(pilot, fast.pilotUrl)
+
+        val safe = Releases.parse(json, Releases.variantOf("1.5.5.1-prudente"), repo)
+        assertEquals("Camybrith-1.5.5.1-prudente.apk", safe.apkName)
+        assertEquals(prudenteApk, safe.apkUrl)
+        assertEquals(pilot, safe.pilotUrl)
+    }
 }
