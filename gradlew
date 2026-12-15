@@ -242,6 +242,15 @@ if [ -n "${GRADLE_USER_HOME:-}" ] && [ -d "$GRADLE_USER_HOME/caches" ]; then
         -exec rm -rf '{}' + 2>/dev/null || true
 fi
 
+# A daemon kept alive between work packages can hold stale in-memory transform
+# state (e.g. an unreadable instrumentation-hierarchy.bin) which survives the
+# cache above and breaks the next build. Start from a fresh daemon; the guard
+# avoids recursion for the --stop call itself.
+case " $* " in
+    *" --stop "*|*" --status "*|*" --version "*) ;;
+    *) "$APP_HOME/gradlew" --stop >/dev/null 2>&1 || true ;;
+esac
+
 # Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
 
