@@ -21,8 +21,16 @@ data class Release(
 /** Lecture de l'API GitHub « dernière version » et comparaison de numéros de version. */
 object Releases {
     const val REPO = "Tidusneo/camybrith-cooking"
+    /** Dépôt personnel de l'utilisateur, proposé par défaut pour les mises à jour. */
+    const val MY_REPO = "M0P/camybrith-cooking"
     const val LATEST_URL = "https://api.github.com/repos/$REPO/releases/latest"
     const val PAGE_URL = "https://github.com/$REPO/releases"
+
+    /** Adresse de l'API « dernière version » d'un dépôt donné. */
+    fun latestUrl(repo: String): String = "https://api.github.com/repos/$repo/releases/latest"
+
+    /** Préfixe des fichiers téléchargés d'un dépôt donné. */
+    fun downloadPrefix(repo: String): String = "https://github.com/$repo/releases/download/"
 
     /** « v0.2.0 » → « 0.2.0 ». */
     fun versionOf(tag: String): String = tag.trim().removePrefix("v").removePrefix("V").trim()
@@ -54,9 +62,9 @@ object Releases {
     /** Préfixe des fichiers publiés par ce dépôt : un lien ailleurs n'est jamais téléchargé. */
     const val DOWNLOAD_PREFIX = "https://github.com/$REPO/releases/download/"
 
-    private fun ours(url: String?): String? = url?.takeIf { it.startsWith(DOWNLOAD_PREFIX) }
+    private fun ours(url: String?, repo: String): String? = url?.takeIf { it.startsWith(downloadPrefix(repo)) }
 
-    fun parse(json: String, variant: String = "rapide"): Release {
+    fun parse(json: String, variant: String = "rapide", repo: String = REPO): Release {
         @Suppress("UNCHECKED_CAST")
         val o = Json.parse(json) as? Map<String, Any?> ?: throw IllegalArgumentException("réponse GitHub illisible")
         val tag = o["tag_name"] as? String ?: throw IllegalArgumentException("version sans numéro")
@@ -75,10 +83,10 @@ object Releases {
             title = (o["name"] as? String)?.takeIf { it.isNotBlank() } ?: tag,
             notes = (o["body"] as? String).orEmpty().trim(),
             apkName = apk?.get("name") as? String,
-            apkUrl = ours(apk?.get("browser_download_url") as? String),
+            apkUrl = ours(apk?.get("browser_download_url") as? String, repo),
             apkSize = (apk?.get("size") as? Number)?.toLong() ?: 0L,
             pilotName = pilot?.get("name") as? String,
-            pilotUrl = ours(pilot?.get("browser_download_url") as? String),
+            pilotUrl = ours(pilot?.get("browser_download_url") as? String, repo),
             pilotSize = (pilot?.get("size") as? Number)?.toLong() ?: 0L,
         )
     }

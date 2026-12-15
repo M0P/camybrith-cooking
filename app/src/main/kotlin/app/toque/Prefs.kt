@@ -7,6 +7,7 @@ import app.toque.core.i18n.I18n
 import app.toque.core.i18n.tr
 import app.toque.core.i18n.trKey
 import app.toque.core.machine.RobotModel
+import app.toque.core.update.Releases
 
 /**
  * Réglages persistants, lisibles par les deux processus (interface et machine).
@@ -139,6 +140,13 @@ class Prefs(context: Context) {
         get() = p.getInt("screenSleepMin", 5)
         set(v) {
             p.edit().putInt("screenSleepMin", v).commit()
+        }
+
+    /** Dépôt GitHub d'où télécharger les mises à jour : le dépôt personnel par défaut, ou l'officiel. */
+    var updateRepo: String
+        get() = p.getString("updateRepo", Releases.MY_REPO) ?: Releases.MY_REPO
+        set(v) {
+            p.edit().putString("updateRepo", v).commit()
         }
 
     /** Dernière recherche automatique d'une nouvelle version (ms). */

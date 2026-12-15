@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.os.Handler
 import android.os.Looper
+import app.toque.Prefs
 import app.toque.ToqueApp
 import app.toque.core.i18n.tr
 import app.toque.core.machine.RobotModel
@@ -52,7 +53,9 @@ class Updater(private val context: Context) {
 
     /** Dernière version publiée (lève [Failure] avec un message lisible). */
     fun latest(): Release {
-        val c = open(Releases.LATEST_URL, "application/vnd.github+json")
+        // Relu à chaque appel : un changement de dépôt dans les réglages prend effet tout de suite.
+        val repo = Prefs(context).updateRepo
+        val c = open(Releases.latestUrl(repo), "application/vnd.github+json")
         try {
             when (val code = c.responseCode) {
                 200 -> {}
@@ -61,8 +64,8 @@ class Updater(private val context: Context) {
                 else -> throw Failure(tr("GitHub a répondu %d", code))
             }
             val text = c.inputStream.bufferedReader().use { it.readText() }
-            val r = try { Releases.parse(text, variant) } catch (e: IllegalArgumentException) { throw Failure(tr("Réponse GitHub illisible")) }
-            log.write("maj", "dernière version publiée : ${r.version} (installée : $installedVersion)")
+            val r = try { Releases.parse(text, variant, repo) } catch (e: IllegalArgumentException) { throw Failure(tr("Réponse GitHub illisible")) }
+            log.write("maj", "dernière version publiée : ${r.version} (installée : $installedVersion, dépôt : $repo)")
             return r
         } catch (e: IOException) {
             throw network(e)
