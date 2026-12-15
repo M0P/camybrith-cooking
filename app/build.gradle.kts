@@ -13,13 +13,15 @@ android {
         applicationId = "app.toque"
         minSdk = 23          // Android 6.0, celui du Monsieur Cuisine Connect
         targetSdk = 28
-        // Pour publier une mise à jour : augmenter les deux valeurs puis pousser sur GitHub
-        // (la version est publiée automatiquement, voir .github/workflows/release.yml).
+        // Version à quatre nombres : les trois premiers (1.5.5) sont ceux du dépôt principal, le
+        // quatrième (1) est notre propre compteur de correctifs, augmenté à chaque publication.
+        // Pour publier une mise à jour : augmenter les deux versionCode puis pousser sur GitHub
+        // (publication automatique par .github/workflows/release.yml, étiquette v1.5.5.1).
         // Version prudente (tout interprété, -Pprudent=true) : numéro au-dessus de la rapide, pour
         // pouvoir l'installer par-dessus en cas d'anomalie du compilateur.
         val prudent = (project.findProperty("prudent") as String?) == "true"
-        versionCode = if (prudent) 80 else 79
-        versionName = if (prudent) "1.5.5-prudente" else "1.5.5-rapide"
+        versionCode = if (prudent) 82 else 81
+        versionName = if (prudent) "1.5.5.1-prudente" else "1.5.5.1-rapide"
         manifestPlaceholders["safeMode"] = prudent.toString()
     }
 
