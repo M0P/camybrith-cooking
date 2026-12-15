@@ -229,6 +229,28 @@ if [ -z "${GRADLE_USER_HOME:-}" ] || [ ! -w "$GRADLE_USER_HOME" ]; then
     fi
 fi
 
+# A build interrupted while Gradle wrote its workspace caches can leave directories
+# without metadata.bin behind. Gradle then refuses to start with "Could not read
+# workspace metadata" from the shared scratch cache. Remove only those incomplete
+# workspace entries; dependency caches are untouched and Gradle rebuilds them.
+if [ -n "${GRADLE_USER_HOME:-}" ] && [ -d "$GRADLE_USER_HOME/caches" ]; then
+    find "$GRADLE_USER_HOME/caches" -mindepth 4 -maxdepth 4 -type d \
+        -path '*/kotlin-dsl/*' ! -exec test -f '{}/metadata.bin' \; \
+        -exec rm -rf '{}' + 2>/dev/null || true
+    find "$GRADLE_USER_HOME/caches" -mindepth 3 -maxdepth 3 -type d \
+        -path '*/transforms/*' ! -exec test -f '{}/metadata.bin' \; \
+        -exec rm -rf '{}' + 2>/dev/null || true
+fi
+
+# A daemon kept alive between work packages can hold stale in-memory transform
+# state (e.g. an unreadable instrumentation-hierarchy.bin) which survives the
+# cache above and breaks the next build. Start from a fresh daemon; the guard
+# avoids recursion for the --stop call itself.
+case " $* " in
+    *" --stop "*|*" --status "*|*" --version "*) ;;
+    *) "$APP_HOME/gradlew" --stop >/dev/null 2>&1 || true ;;
+esac
+
 # Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
 

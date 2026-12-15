@@ -3,6 +3,7 @@ package app.toque.core
 import app.toque.core.update.Releases
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -74,5 +75,71 @@ class UpdateTest {
         assertEquals("prudente", Releases.variantOf("0.8.3-prudent"))
         assertTrue(Releases.isNewer("v1.3.0", "1.2.0-rapide"))
         assertFalse(Releases.isNewer("v1.2.0", "1.2.0-prudente"))
+    }
+
+    private fun releaseJson(apkUrl: String, pilotUrl: String) = """
+        {"tag_name":"v2.0.0","name":"Camybrith Cooking 2.0.0","body":"","assets":[
+          {"name":"Camybrith-2.0.0-rapide.apk","size":10,"browser_download_url":"$apkUrl"},
+          {"name":"Camybrith-pilote-2.apk","size":5,"browser_download_url":"$pilotUrl"}]}
+    """.trimIndent()
+
+    @Test fun latestUrlAndDownloadPrefixFollowTheSelectedRepository() {
+        assertEquals("https://api.github.com/repos/${Releases.REPO}/releases/latest", Releases.latestUrl(Releases.REPO))
+        assertEquals("https://api.github.com/repos/${Releases.MY_REPO}/releases/latest", Releases.latestUrl(Releases.MY_REPO))
+        assertEquals("https://github.com/${Releases.REPO}/releases/download/", Releases.downloadPrefix(Releases.REPO))
+        assertEquals("https://github.com/${Releases.MY_REPO}/releases/download/", Releases.downloadPrefix(Releases.MY_REPO))
+        assertNotEquals(Releases.latestUrl(Releases.REPO), Releases.latestUrl(Releases.MY_REPO))
+        assertNotEquals(Releases.downloadPrefix(Releases.REPO), Releases.downloadPrefix(Releases.MY_REPO))
+    }
+
+    @Test fun myRepositoryReleaseIsAcceptedWhenMyRepositoryIsSelected() {
+        val apk = "https://github.com/${Releases.MY_REPO}/releases/download/v2.0.0/Camybrith-2.0.0-rapide.apk"
+        val pilot = "https://github.com/${Releases.MY_REPO}/releases/download/v2.0.0/Camybrith-pilote-2.apk"
+        val r = Releases.parse(releaseJson(apk, pilot), "rapide", Releases.MY_REPO)
+        assertEquals(apk, r.apkUrl)
+        assertEquals(pilot, r.pilotUrl)
+    }
+
+    @Test fun officialRepositoryReleaseIsAcceptedWhenOfficialRepositoryIsSelected() {
+        val apk = "https://github.com/${Releases.REPO}/releases/download/v2.0.0/Camybrith-2.0.0-rapide.apk"
+        val pilot = "https://github.com/${Releases.REPO}/releases/download/v2.0.0/Camybrith-pilote-2.apk"
+        val r = Releases.parse(releaseJson(apk, pilot), "rapide", Releases.REPO)
+        assertEquals(apk, r.apkUrl)
+        assertEquals(pilot, r.pilotUrl)
+    }
+
+    @Test fun assetsFromTheOtherRepositoryAreRejected() {
+        val officialApk = "https://github.com/${Releases.REPO}/releases/download/v2.0.0/Camybrith-2.0.0-rapide.apk"
+        val officialPilot = "https://github.com/${Releases.REPO}/releases/download/v2.0.0/Camybrith-pilote-2.apk"
+        val myApk = "https://github.com/${Releases.MY_REPO}/releases/download/v2.0.0/Camybrith-2.0.0-rapide.apk"
+        val myPilot = "https://github.com/${Releases.MY_REPO}/releases/download/v2.0.0/Camybrith-pilote-2.apk"
+
+        val officialSeenAsMine = Releases.parse(releaseJson(officialApk, officialPilot), "rapide", Releases.MY_REPO)
+        assertNull(officialSeenAsMine.apkUrl)
+        assertNull(officialSeenAsMine.pilotUrl)
+
+        val mineSeenAsOfficial = Releases.parse(releaseJson(myApk, myPilot), "rapide", Releases.REPO)
+        assertNull(mineSeenAsOfficial.apkUrl)
+        assertNull(mineSeenAsOfficial.pilotUrl)
+
+        val foreign = Releases.parse(
+            releaseJson("https://evil.example/a.apk", "https://evil.example/p.apk"), "rapide", Releases.MY_REPO)
+        assertNull(foreign.apkUrl)
+        assertNull(foreign.pilotUrl)
+    }
+
+    @Test fun parseDefaultsToTheOfficialRepository() {
+        val officialApk = "https://github.com/${Releases.REPO}/releases/download/v2.0.0/Camybrith-2.0.0-rapide.apk"
+        val officialPilot = "https://github.com/${Releases.REPO}/releases/download/v2.0.0/Camybrith-pilote-2.apk"
+        val myApk = "https://github.com/${Releases.MY_REPO}/releases/download/v2.0.0/Camybrith-2.0.0-rapide.apk"
+        val myPilot = "https://github.com/${Releases.MY_REPO}/releases/download/v2.0.0/Camybrith-pilote-2.apk"
+
+        val official = Releases.parse(releaseJson(officialApk, officialPilot))
+        assertEquals(officialApk, official.apkUrl)
+        assertEquals(officialPilot, official.pilotUrl)
+
+        val mine = Releases.parse(releaseJson(myApk, myPilot), "rapide")
+        assertNull(mine.apkUrl)
+        assertNull(mine.pilotUrl)
     }
 }

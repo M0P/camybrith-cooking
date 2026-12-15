@@ -22,6 +22,7 @@ import app.toque.core.machine.RootShell
 import app.toque.core.machine.Snapshot
 import app.toque.core.time.ZoneLookup
 import app.toque.core.update.Release
+import app.toque.core.update.Releases
 import app.toque.recipes.FileImport
 import app.toque.recipes.LidlSync
 import app.toque.recipes.OnlineSync
@@ -59,7 +60,9 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
     private var syncing = false
 
     private enum class Upd { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, INSTALLING, ERROR }
+    private class UpdateCancelled : Exception()
     private val updater by lazy { Updater(a) }
+    @Volatile private var updGeneration = 0
     private lateinit var updText: TextView
     private lateinit var updButtons: LinearLayout
     private var upd = Upd.IDLE
@@ -312,8 +315,25 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
 
         // ---- Mises à jour
         val updates = section(tr("Mises à jour"), Icon.Kind.INFO)
+        updates.addView(Ui.label(c, tr("Source des mises à jour"), Ui.TEXT2, 12f), Ui.lp(b = 8))
+        val updateRepos = listOf(Releases.MY_REPO, Releases.REPO)
+        updates.addView(Ui.segmented(c, listOf(null to tr("Mon dépôt"), null to tr("Officiel")),
+            updateRepos.indexOf(a.prefs.updateRepo).let { if (it < 0) 0 else it }, 44) { i ->
+            val repo = updateRepos[i]
+            if (repo != a.prefs.updateRepo) {
+                // Invalide d'abord les recherches, téléchargements et installations en cours.
+                updGeneration++
+                a.prefs.updateRepo = repo
+                a.prefs.lastUpdateCheck = 0L
+                release = null
+                upd = Upd.IDLE
+                updMessage = ""
+                updPercent = 0
+                renderUpdate()
+            }
+        }, Ui.lp(Ui.WRAP, Ui.WRAP, t = 4))
         updText = Ui.text(c, "", 16f, Ui.TEXT2).apply { setLineSpacing(0f, 1.15f) }
-        updates.addView(updText)
+        updates.addView(updText, Ui.lp(t = 14))
         updButtons = Ui.horizontal(c)
         updates.addView(updButtons, Ui.lp(t = 12))
         Updater.onInstallError = { msg -> updateFailed(msg) }
@@ -669,22 +689,30 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
 
     private fun checkUpdate() {
         if (upd == Upd.CHECKING || upd == Upd.DOWNLOADING || upd == Upd.INSTALLING) return
+        val gen = updGeneration
         upd = Upd.CHECKING
         renderUpdate()
         Thread {
             try {
                 val r = updater.latest()
                 view.post {
+                    if (gen != updGeneration) return@post
                     release = r
                     upd = if (updater.isNewer(r)) Upd.AVAILABLE else Upd.UP_TO_DATE
                     renderUpdate()
                     if (upd == Upd.AVAILABLE) installUpdate()
                 }
             } catch (e: Updater.Failure) {
-                view.post { upd = Upd.ERROR; updMessage = e.message ?: tr("Erreur"); renderUpdate() }
+                view.post {
+                    if (gen != updGeneration) return@post
+                    upd = Upd.ERROR; updMessage = e.message ?: tr("Erreur"); renderUpdate()
+                }
             } catch (e: Exception) {
                 a.app.log.crash("maj", e)
-                view.post { upd = Upd.ERROR; updMessage = tr("Erreur inattendue : %s", e.message); renderUpdate() }
+                view.post {
+                    if (gen != updGeneration) return@post
+                    upd = Upd.ERROR; updMessage = tr("Erreur inattendue : %s", e.message); renderUpdate()
+                }
             }
         }.start()
     }
@@ -696,6 +724,7 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
             a.toast(tr("Arrêtez d'abord le programme en cours"), Ui.WARN)
             return
         }
+        val gen = updGeneration
         a.confirm(
             tr("Version %s disponible", r.version),
             notes(r).trim().let { if (it.isEmpty()) "" else it + "\n\n" } +
@@ -703,21 +732,55 @@ class SettingsScreen(a: MainActivity) : Screen(a) {
                     "Le moteur reste arrêté pendant l'opération."),
             tr("Installer"), tr("Plus tard"), icon = Icon.Kind.SYNC,
         ) {
+            if (gen != updGeneration) return@confirm
             a.machine.suspendPort { v ->
+                if (gen != updGeneration) {
+                    if (v.ok) a.machine.resumePort()
+                    return@suspendPort
+                }
                 if (!v.ok) { a.refusal(v); return@suspendPort }
                 upd = Upd.DOWNLOADING
                 updPercent = 0
                 renderUpdate()
                 Thread {
                     try {
-                        val file = updater.download(r) { p -> view.post { updPercent = p; renderUpdate() } }
-                        view.post { upd = Upd.INSTALLING; renderUpdate() }
+                        if (gen != updGeneration) {
+                            view.post { a.machine.resumePort() }
+                            return@Thread
+                        }
+                        val file = updater.download(r) { p ->
+                            if (gen != updGeneration) throw UpdateCancelled()
+                            view.post {
+                                if (gen != updGeneration) return@post
+                                updPercent = p; renderUpdate()
+                            }
+                        }
+                        if (gen != updGeneration) {
+                            view.post { a.machine.resumePort() }
+                            return@Thread
+                        }
+                        view.post {
+                            if (gen != updGeneration) return@post
+                            upd = Upd.INSTALLING; renderUpdate()
+                        }
+                        if (gen != updGeneration) {
+                            view.post { a.machine.resumePort() }
+                            return@Thread
+                        }
                         updater.install(file)
+                    } catch (_: UpdateCancelled) {
+                        view.post { a.machine.resumePort() }
                     } catch (e: Updater.Failure) {
-                        view.post { updateFailed(e.message ?: tr("Erreur")) }
+                        view.post {
+                            if (gen != updGeneration) { a.machine.resumePort(); return@post }
+                            updateFailed(e.message ?: tr("Erreur"))
+                        }
                     } catch (e: Exception) {
                         a.app.log.crash("maj", e)
-                        view.post { updateFailed(tr("Erreur inattendue : %s", e.message)) }
+                        view.post {
+                            if (gen != updGeneration) { a.machine.resumePort(); return@post }
+                            updateFailed(tr("Erreur inattendue : %s", e.message))
+                        }
                     }
                 }.start()
             }
