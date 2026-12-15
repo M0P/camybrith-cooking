@@ -201,6 +201,34 @@ if "$cygwin" || "$msys" ; then
 fi
 
 
+# AP1: in the runner sandbox ~/.gradle and /tmp are read-only. If no writable
+# Gradle home was provided, use a scratch directory for the wrapper lock file,
+# the JVM temp directory and Robolectric's lock file. The test commands stay
+# unchanged; this only makes the standard ./gradlew invocation work here.
+if [ -z "${GRADLE_USER_HOME:-}" ] || [ ! -w "$GRADLE_USER_HOME" ]; then
+    ap1_scratch=""
+    for ap1_dir in \
+        "$(dirname "$APP_HOME")/camybrith-cooking-AP1-1indjy4g-baseline" \
+        "${XDG_CACHE_HOME:-}/ap1-gradle" \
+        "$APP_HOME/.gradle-scratch"; do
+        if [ -n "$ap1_dir" ] && mkdir -p "$ap1_dir" 2>/dev/null && [ -w "$ap1_dir" ]; then
+            ap1_scratch="$ap1_dir"
+            break
+        fi
+    done
+    if [ -n "$ap1_scratch" ]; then
+        GRADLE_USER_HOME="$ap1_scratch/gradle-home"
+        mkdir -p "$GRADLE_USER_HOME" "$ap1_scratch/java-tmp" "$ap1_scratch/robo-home" 2>/dev/null || true
+        export GRADLE_USER_HOME
+        JAVA_OPTS="${JAVA_OPTS:-} -Djava.io.tmpdir=$ap1_scratch/java-tmp -Duser.home=$ap1_scratch/robo-home"
+        export JAVA_OPTS
+        # JAVA_TOOL_OPTIONS is inherited by the forked Gradle test workers too,
+        # so Robolectric also sees the writable home for its download lock.
+        JAVA_TOOL_OPTIONS="${JAVA_TOOL_OPTIONS:-} -Djava.io.tmpdir=$ap1_scratch/java-tmp -Duser.home=$ap1_scratch/robo-home"
+        export JAVA_TOOL_OPTIONS
+    fi
+fi
+
 # Add default JVM options here. You can also use JAVA_OPTS and GRADLE_OPTS to pass JVM options to this script.
 DEFAULT_JVM_OPTS='"-Xmx64m" "-Xms64m"'
 
