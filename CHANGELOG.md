@@ -2,6 +2,16 @@
 
 🇫🇷 Français, puis 🇬🇧 English.
 
+## Prochaine version
+
+* **Mon frigo** : touche ce que tu as, rayon par rayon, et l'appli montre les recettes où tout y est, puis celles
+  où il manque une ou deux choses. Accès depuis l'accueil, en français seulement. D'après Bae best bae cuisine (@rhaiza93).
+
+🇬🇧
+
+* **My fridge** (French only for now): pick what you have and see the recipes you can cook. Adapted from Bae best bae
+  cuisine (@rhaiza93).
+
 ## 1.5.5
 
 ### Pesée, veille et Home Assistant

@@ -612,6 +612,7 @@ class RecipeCard(c: Context, private val photoHeight: Int) : LinearLayout(c) {
     private val star = FrameLayout(c)
     private val titleView = Ui.ellipsize(Ui.text(c, "", 16.5f, Ui.TEXT, Ui.MEDIUM).apply { setLineSpacing(0f, 1.08f) }, 2)
     private val meta = Ui.ellipsize(Ui.text(c, "", 13.5f, Ui.TEXT2))
+    private val clock = Icon(c, Icon.Kind.CLOCK, Ui.TEXT2)
     var id = ""
         private set
 
@@ -630,10 +631,20 @@ class RecipeCard(c: Context, private val photoHeight: Int) : LinearLayout(c) {
         body.setPadding(Ui.u(13), Ui.u(10), Ui.u(12), Ui.u(12))
         body.addView(titleView, Ui.lp(Ui.MATCH, Ui.u(38)))
         val m = Ui.horizontal(c)
-        m.addView(Icon(c, Icon.Kind.CLOCK, Ui.TEXT2), LayoutParams(Ui.u(14), Ui.u(14)).apply { rightMargin = Ui.u(5) })
+        m.addView(clock, LayoutParams(Ui.u(14), Ui.u(14)).apply { rightMargin = Ui.u(5) })
         m.addView(meta, LayoutParams(0, Ui.WRAP, 1f))
         body.addView(m, Ui.lp(t = 6))
         addView(body, Ui.lp())
+    }
+
+    /** Recette proposée par « Mon frigo » : ce qu'il manque remplace la durée et la catégorie. */
+    fun bindFridge(e: SearchIndex.Entry, missing: List<String>, favorite: Boolean, imageFile: java.io.File?) {
+        bind(e, favorite, imageFile)
+        clock.kind = if (missing.isEmpty()) Icon.Kind.CHECK else Icon.Kind.FRIDGE
+        clock.color = if (missing.isEmpty()) Ui.OK else Ui.TEXT2
+        meta.text = if (missing.isEmpty()) tr("Tout y est") else tr("Manque : %s", missing.joinToString(", "))
+        meta.setTextColor(if (missing.isEmpty()) Ui.OK else Ui.TEXT2)
+        (meta.parent as View).visibility = VISIBLE
     }
 
     fun bind(e: SearchIndex.Entry, favorite: Boolean, imageFile: java.io.File?) {
