@@ -185,7 +185,7 @@ class FridgeScreen(a: MainActivity) : Screen(a) {
         note.text = when {
             fridge.items.isEmpty() -> tr("Sel, huile, farine, herbes et épices sont toujours comptés.")
             fridge.busy && fridge.found.isEmpty() -> tr("Recherche des recettes…")
-            else -> tr("Avec tout : %d · il manque 1 ou 2 choses : %d", full, near)
+            else -> tr("Tous les ingrédients sélectionnés : %d · il manque 1 ou 2 choses : %d", full, near)
         }
         Ui.setButtonEnabled(go, fridge.found.isNotEmpty())
     }
@@ -214,7 +214,7 @@ class FridgeScreen(a: MainActivity) : Screen(a) {
     }
 }
 
-/** Recettes possibles avec le frigo : tout y est, puis ce qui manque le moins. */
+/** Recettes possibles avec le frigo : tous les ingrédients sélectionnés, puis ce qui manque le moins. */
 class FridgeResultsScreen(a: MainActivity) : Screen(a) {
     override val title = tr("Avec ce que j'ai")
     override val section = Section.HOME
@@ -266,7 +266,7 @@ class FridgeResultsScreen(a: MainActivity) : Screen(a) {
         if (tab < 0 && all.isNotEmpty()) tab = groups.indexOfFirst { it.isNotEmpty() }
         tabs.removeAllViews()
         tabs.addView(Ui.segmented(c, listOf(
-            Icon.Kind.CHECK to tr("Tout y est (%d)", groups[0].size),
+            Icon.Kind.CHECK to tr("Tous les ingrédients sélectionnés (%d)", groups[0].size),
             null to tr("Il manque 1 ou 2 choses (%d)", groups[1].size),
             null to tr("3 ou 4 choses (%d)", groups[2].size),
         ), maxOf(0, tab)) { tab = it; show(); grid.setSelection(0) })

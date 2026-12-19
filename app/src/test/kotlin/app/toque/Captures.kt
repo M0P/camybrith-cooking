@@ -165,6 +165,12 @@ class CapturesFrigo : Captures() {
         for (i in 0 until 100) { idle(20); if (!a.app.fridge.busy) break }
         org.junit.Assert.assertEquals(setOf("f1", "f4"), a.app.fridge.found.filter { it.missing.isEmpty() }.map { it.entry.id }.toSet())
         shot(a, "$theme-21-accueil-frigo")
+        // Les favoris restent à un appui de l'accueil.
+        a.app.fridge.homeFavorites = true
+        a.app.recipes.setFavorite("s4", true) // redessine l'accueil
+        idle(200)
+        shot(a, "$theme-24-accueil-favoris")
+        a.app.fridge.homeFavorites = false
         push(a, app.toque.ui.screens.FridgeScreen(a))
         shot(a, "$theme-22-mon-frigo")
         push(a, app.toque.ui.screens.FridgeResultsScreen(a))

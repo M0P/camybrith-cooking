@@ -4,8 +4,9 @@
 
 ## Prochaine version
 
-* **Mon frigo** : touche ce que tu as, rayon par rayon, et l'appli montre les recettes où tout y est, puis celles
-  où il manque une ou deux choses. Accès depuis l'accueil, en français seulement. D'après Bae best bae cuisine (@rhaiza93).
+* **Mon frigo** : touche ce que tu as, rayon par rayon, et l'appli montre les recettes dont
+  tous les ingrédients sont sélectionnés, puis celles où il manque une ou deux choses. Accès depuis l'accueil, où les
+  favoris restent à un appui. En français seulement. D'après Bae best bae cuisine (@rhaiza93).
 
 🇬🇧
 

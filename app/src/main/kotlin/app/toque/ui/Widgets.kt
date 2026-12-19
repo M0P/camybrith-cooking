@@ -642,7 +642,9 @@ class RecipeCard(c: Context, private val photoHeight: Int) : LinearLayout(c) {
         bind(e, favorite, imageFile)
         clock.kind = if (missing.isEmpty()) Icon.Kind.CHECK else Icon.Kind.FRIDGE
         clock.color = if (missing.isEmpty()) Ui.OK else Ui.TEXT2
-        meta.text = if (missing.isEmpty()) tr("Tout y est") else tr("Manque : %s", missing.joinToString(", "))
+        // Deux lignes pour toutes : le libellé entier, ou plus de place pour ce qui manque, et des fiches de même hauteur.
+        Ui.ellipsize(meta, 2).setLines(2)
+        meta.text = if (missing.isEmpty()) tr("Tous les ingrédients sélectionnés") else tr("Manque : %s", missing.joinToString(", "))
         meta.setTextColor(if (missing.isEmpty()) Ui.OK else Ui.TEXT2)
         (meta.parent as View).visibility = VISIBLE
     }
@@ -654,6 +656,7 @@ class RecipeCard(c: Context, private val photoHeight: Int) : LinearLayout(c) {
         if (e.totalMinutes > 0) parts += Ui.minutes(e.totalMinutes)
         if (e.category.isNotBlank()) parts += e.category
         if (e.ratingCount > 0) parts += "★ " + String.format(I18n.locale, "%.1f", e.rating)
+        Ui.ellipsize(meta).setLines(1)
         meta.text = parts.joinToString(" · ")
         (meta.parent as View).visibility = if (parts.isEmpty()) GONE else VISIBLE
         star.visibility = if (favorite) VISIBLE else GONE

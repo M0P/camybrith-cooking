@@ -39,6 +39,11 @@ class Fridge(private val app: ToqueApp) {
 
     val items: Set<String> get() = have
 
+    /** Choix de l'accueil quand le frigo est rempli : les favoris plutôt que « Avec ce que j'ai ». */
+    var homeFavorites: Boolean
+        get() = store.getBoolean("homeFavorites", false)
+        set(v) { store.edit().putBoolean("homeFavorites", v).apply() }
+
     /** Recettes possibles, les meilleures d'abord. */
     var found: List<Found> = emptyList()
         private set

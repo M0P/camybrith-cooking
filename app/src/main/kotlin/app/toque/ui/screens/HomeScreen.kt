@@ -37,9 +37,12 @@ class HomeScreen(a: MainActivity) : Screen(a) {
     private lateinit var favTitle: TextView
     private lateinit var favRow: LinearLayout
     private lateinit var empty: LinearLayout
+    /** L'autre liste, à toucher pour l'afficher : favoris ou « Avec ce que j'ai ». */
+    private lateinit var favOther: TextView
     private lateinit var favMore: LinearLayout
     private var unsub: (() -> Unit)? = null
     private var unsubFridge: (() -> Unit)? = null
+    private var showFavorites = false
     private val tick = object : Runnable {
         override fun run() {
             refreshClock()
@@ -90,6 +93,13 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         val favHead = Ui.horizontal(c)
         favTitle = Ui.title(c, "", 23f)
         favHead.addView(favTitle)
+        favOther = Ui.title(c, "", 23f, Ui.TEXT3)
+        favOther.setPadding(Ui.u(10), Ui.u(6), Ui.u(6), Ui.u(6))
+        favOther.isClickable = true
+        favOther.tap {
+            a.app.fridge.homeFavorites = !a.app.fridge.homeFavorites
+            refresh()
+        }
         favMore = Ui.horizontal(c)
         favMore.background = Ui.pressable(Ui.round(Ui.ACCENT_SOFT, 18f), 18f)
         favMore.setPadding(Ui.u(14), 0, Ui.u(9), 0)
@@ -98,8 +108,9 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         favMore.addView(Icon(c, Icon.Kind.CHEVRON, Ui.ACCENT).apply { strokeWidth = 2.3f }, LinearLayout.LayoutParams(Ui.u(15), Ui.u(15)).apply { leftMargin = Ui.u(3) })
         favMore.isClickable = true
         favMore.contentDescription = tr("Voir tout")
-        favMore.tap { a.push(FridgeResultsScreen(a)) }
+        favMore.tap { a.push(if (showFavorites) RecipesScreen(a, favorites = true) else FridgeResultsScreen(a)) }
         favHead.addView(favMore, Ui.lp(Ui.WRAP, Ui.WRAP, l = 14))
+        favHead.addView(favOther, Ui.lp(Ui.WRAP, Ui.WRAP, l = 10))
         favHead.addView(View(c), LinearLayout.LayoutParams(0, 1, 1f))
         val all = Ui.horizontal(c)
         all.addView(Ui.text(c, tr("Toutes les recettes"), 15.5f, Ui.ACCENT, Ui.MEDIUM))
@@ -246,17 +257,22 @@ class HomeScreen(a: MainActivity) : Screen(a) {
         if (entry == null || fridgeTile == null) shortcuts.addView(quick(Icon.Kind.SCALE, tr("Balance"), tr("Peser au gramme"), Ui.COOL, Ui.COOL_SOFT) { a.open(Section.SCALE) },
             LinearLayout.LayoutParams(0, Ui.MATCH, 1f))
 
-        // Recettes possibles avec le frigo ; s'il est vide : favoris, sinon les recettes les mieux notées
-        val found = if (fridge.available) fridge.found.take(4) else emptyList()
+        // Recettes possibles avec le frigo, ou favoris au choix ; frigo vide : favoris, sinon les recettes les mieux notées
         val favs = repo.index.entries.filter { repo.isFavorite(it.id) }
+        val possible = if (fridge.available) fridge.found.take(4) else emptyList()
+        val both = possible.isNotEmpty() && favs.isNotEmpty()
+        showFavorites = both && fridge.homeFavorites
+        val found = if (showFavorites) emptyList() else possible
         val list: List<SearchIndex.Entry> = if (found.isNotEmpty()) found.map { it.entry }
         else if (favs.isNotEmpty()) favs.take(4)
         else repo.index.entries.sortedByDescending { it.rating * Math.log(1.0 + it.ratingCount) }.take(4)
-        favMore.visibility = if (found.isEmpty()) View.GONE else View.VISIBLE
+        favMore.visibility = if (possible.isEmpty()) View.GONE else View.VISIBLE
+        favOther.visibility = if (both) View.VISIBLE else View.GONE
+        favOther.text = if (showFavorites) tr("Avec ce que j'ai") else tr("Vos favoris")
         favTitle.text = if (found.isNotEmpty()) tr("Avec ce que j'ai") else if (favs.isNotEmpty()) tr("Vos favoris") else tr("Les mieux notées")
         favRow.removeAllViews()
         for ((i, e) in list.withIndex()) {
-            val card = RecipeCard(c, 92)
+            val card = RecipeCard(c, if (found.isNotEmpty()) 76 else 92)
             if (found.isNotEmpty()) card.bindFridge(e, found[i].missing, repo.isFavorite(e.id), repo.imageFile(e.image))
             else card.bind(e, repo.isFavorite(e.id), repo.imageFile(e.image))
             card.isClickable = true
