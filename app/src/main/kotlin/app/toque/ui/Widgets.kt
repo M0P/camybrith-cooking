@@ -277,6 +277,57 @@ class TempRing(c: Context) : View(c) {
     }
 }
 
+/**
+ * Appui bref : le clic normal du bouton, y compris quand il vient de `performClick()` (accessibilité,
+ * molette). Appui maintenu 1 s : l'action se répète alors toutes les 80 ms tant que le bouton reste
+ * enfoncé, pour parcourir rapidement les longues durées ; le clic de relâchement est alors ignoré.
+ */
+fun accelerateOnHold(v: View, action: () -> Unit) {
+    var fast = false
+    // Appui maintenu : le clic déclenché au relâchement ne doit pas ajouter un pas de plus.
+    var swallowClick = false
+    val repeat = object : Runnable {
+        override fun run() {
+            if (!v.isPressed) { fast = false; return }
+            action()
+            v.postDelayed(this, 80)
+        }
+    }
+    val start = object : Runnable {
+        override fun run() {
+            if (!v.isPressed) return
+            fast = true
+            repeat.run()
+        }
+    }
+    // Le clic reste une vraie action de clic : c'est le maintien qui prend le relais.
+    v.tap { if (swallowClick) swallowClick = false else action() }
+    v.setOnTouchListener { view, e ->
+        when (e.action) {
+            MotionEvent.ACTION_DOWN -> {
+                fast = false
+                swallowClick = false
+                view.removeCallbacks(start)
+                view.removeCallbacks(repeat)
+                view.postDelayed(start, 1_000)
+            }
+            MotionEvent.ACTION_UP -> {
+                view.removeCallbacks(start)
+                view.removeCallbacks(repeat)
+                swallowClick = fast
+                fast = false
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                view.removeCallbacks(start)
+                view.removeCallbacks(repeat)
+                fast = false
+                swallowClick = false
+            }
+        }
+        false
+    }
+}
+
 /** Bouton « maintenir pour Turbo ». */
 class HoldButton(c: Context, label: String, private val onDown: () -> Unit, private val onUp: () -> Unit) : LinearLayout(c) {
     private val text: TextView
