@@ -96,8 +96,8 @@ class SmartProgramsScreen(a: MainActivity) : Screen(a) {
     }
 
     private fun stepButton(icon: Icon.Kind, fast: Boolean, bump: () -> Unit): LinearLayout {
-        val b = Ui.button(c, "", Ui.Style.SECONDARY, icon, height = 44) { if (!fast) bump() }
-        if (fast) accelerateOnHold(b) { bump() }
+        val b = Ui.button(c, "", Ui.Style.SECONDARY, icon, height = 44) { bump() }
+        if (fast) accelerateOnHold(b, bump)
         return b
     }
 
@@ -132,7 +132,14 @@ class SmartProgramsScreen(a: MainActivity) : Screen(a) {
 
     /** Heure de fin de chaque programme, recalculée quand l'heure avance. */
     private fun refreshEnds() {
-        for (it in items) it.finish.text = tr("Fin vers %s", Ui.endClock(it.seconds))
+        for (it in items) {
+            // Sous-vide : le minuteur ne part qu'une fois la température atteinte, durée inconnue.
+            it.finish.text = if (it.p.preheat) {
+                tr("Fin vers %s après préchauffage", Ui.endClock(it.seconds))
+            } else {
+                tr("Fin vers %s", Ui.endClock(it.seconds))
+            }
+        }
     }
 
     private val clockTick = object : Runnable {

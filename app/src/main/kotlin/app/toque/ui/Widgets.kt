@@ -278,12 +278,14 @@ class TempRing(c: Context) : View(c) {
 }
 
 /**
- * Appui bref : une action au relâchement. Appui maintenu 1 s : l'action se répète alors toutes les
- * 80 ms tant que le bouton reste enfoncé, pour parcourir rapidement les longues durées. Le bouton
- * doit être créé avec une action de clic vide : c'est ce contrôle qui déclenche [action].
+ * Appui bref : le clic normal du bouton, y compris quand il vient de `performClick()` (accessibilité,
+ * molette). Appui maintenu 1 s : l'action se répète alors toutes les 80 ms tant que le bouton reste
+ * enfoncé, pour parcourir rapidement les longues durées ; le clic de relâchement est alors ignoré.
  */
 fun accelerateOnHold(v: View, action: () -> Unit) {
     var fast = false
+    // Appui maintenu : le clic déclenché au relâchement ne doit pas ajouter un pas de plus.
+    var swallowClick = false
     val repeat = object : Runnable {
         override fun run() {
             if (!v.isPressed) { fast = false; return }
@@ -298,10 +300,13 @@ fun accelerateOnHold(v: View, action: () -> Unit) {
             repeat.run()
         }
     }
+    // Le clic reste une vraie action de clic : c'est le maintien qui prend le relais.
+    v.tap { if (swallowClick) swallowClick = false else action() }
     v.setOnTouchListener { view, e ->
         when (e.action) {
             MotionEvent.ACTION_DOWN -> {
                 fast = false
+                swallowClick = false
                 view.removeCallbacks(start)
                 view.removeCallbacks(repeat)
                 view.postDelayed(start, 1_000)
@@ -309,15 +314,14 @@ fun accelerateOnHold(v: View, action: () -> Unit) {
             MotionEvent.ACTION_UP -> {
                 view.removeCallbacks(start)
                 view.removeCallbacks(repeat)
-                val wasFast = fast
+                swallowClick = fast
                 fast = false
-                val inside = e.x >= 0 && e.y >= 0 && e.x <= view.width && e.y <= view.height
-                if (!wasFast && inside) action()
             }
             MotionEvent.ACTION_CANCEL -> {
                 view.removeCallbacks(start)
                 view.removeCallbacks(repeat)
                 fast = false
+                swallowClick = false
             }
         }
         false

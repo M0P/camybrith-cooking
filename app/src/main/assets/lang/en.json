@@ -183,6 +183,8 @@
   "Fermez et verrouillez le couvercle": "Close and lock the lid",
   "Fermé": "Closed",
   "Fin vers %s": "Ends around %s",
+  "Fin vers %s après préchauffage": "Ends around %s after preheating",
+  "Fin vers %s · %s avec préchauffage": "Ends around %s · %s with preheating",
   "Firmware base": "Base firmware",
   "Fouet": "Whisk",
   "Fruits et glace pilée. Vitesse 10, sans chauffe.": "Fruit and crushed ice. Speed 10, no heating.",
