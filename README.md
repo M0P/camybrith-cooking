@@ -19,6 +19,12 @@ moteur, la chauffe et la balance, et garde les recettes officielles Monsieur Cui
 
 <p align="center"><img src="docs/images/pesee-195g.gif" width="560" alt="Pesée : le bol se remplit à l'écran"><br><sub>La pesée en vrai : le bol se remplit à l'écran pendant qu'on verse.</sub></p>
 
+## Nouveau dans la 1.6
+
+**Mon frigo : touche ce que tu as, l'appli te dit quoi cuisiner** (en français seulement). Les
+programmes affichent leur heure de fin, et une [carte Home Assistant](docs/HOME-ASSISTANT.md) suit
+la recette en cours. Tout le détail : [CHANGELOG.md](CHANGELOG.md).
+
 ## Nouveau dans la 1.5
 
 **Écris ou importe tes recettes depuis ton téléphone, elles arrivent sur le robot.** Colle le lien

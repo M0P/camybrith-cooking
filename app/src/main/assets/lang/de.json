@@ -740,5 +740,10 @@
   "Préchauffer d'abord ?": "Erst vorheizen?",
   "Voulez-vous d'abord préchauffer votre bol ?": "Möchten Sie Ihren Mixbehälter erst vorheizen?",
   "Oui, préchauffer": "Ja, bitte vorheizen",
-  "Non, sans préchauffer": "Nein, ohne vorheizen starten"
+  "Non, sans préchauffer": "Nein, ohne vorheizen starten",
+  "%s bêta (%s)": "%s Beta (%s)",
+  "Compte à rebours : fichier illisible, ignoré.": "Countdown: Datei nicht lesbar, wird ignoriert.",
+  "Compte à rebours : il part à %s s de la fin.": "Countdown: startet %s s vor dem Ende.",
+  "Recevoir les bêtas": "Beta-Versionen erhalten",
+  "Versions de test, publiées avant les versions publiques. Elles peuvent contenir des erreurs : à réserver aux essais.": "Testversionen, die vor den öffentlichen Versionen erscheinen. Sie können Fehler enthalten: nur zum Testen."
 }

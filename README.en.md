@@ -19,6 +19,12 @@ scale itself, and keeps the official Monsieur Cuisine recipes.
 
 <p align="center"><img src="docs/images/pesee-195g.gif" width="560" alt="Weighing: the bowl fills up on screen"><br><sub>Weighing for real: the bowl fills up on screen while you pour.</sub></p>
 
+## New in 1.6
+
+**Programmes show their estimated end time**, and holding − or + changes the duration faster. A
+[Home Assistant card](docs/HOME-ASSISTANT.en.md) follows the recipe in progress. "My fridge" suggests
+recipes from what you have (French only for now). Full details: [CHANGELOG.md](CHANGELOG.md).
+
 ## New in 1.5
 
 **Write or import your recipes from your phone, they land on the robot.** Paste the link of a
