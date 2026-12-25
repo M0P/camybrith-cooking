@@ -19,6 +19,13 @@ el calentamiento y la báscula, y conserva las recetas oficiales de Monsieur Cui
 
 <p align="center"><img src="docs/images/pesee-195g.gif" width="560" alt="Pesaje: el vaso se llena en pantalla"><br><sub>El pesaje en directo: el vaso se llena en pantalla mientras viertes.</sub></p>
 
+## Novedades de la 1.6
+
+**Los programas muestran su hora de fin estimada**, y mantener pulsado − o + cambia la duración más
+rápido. Una [tarjeta de Home Assistant](docs/HOME-ASSISTANT.en.md) sigue la receta en curso. «Mon
+frigo» propone recetas con lo que tienes (por ahora solo en francés). Todos los detalles:
+[CHANGELOG.md](CHANGELOG.md).
+
 ## Novedades de la 1.5
 
 **Escribe o importa tus recetas desde el móvil y llegan al robot.** Pega el enlace de una receta

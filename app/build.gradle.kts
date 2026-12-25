@@ -13,15 +13,18 @@ android {
         applicationId = "app.toque"
         minSdk = 23          // Android 6.0, celui du Monsieur Cuisine Connect
         targetSdk = 28
-        // Version à quatre nombres : les trois premiers (1.5.5) sont ceux du dépôt principal, le
+        // Version à quatre nombres : les trois premiers (1.6.0) sont ceux du dépôt principal, le
         // quatrième (1) est notre propre compteur de correctifs, augmenté à chaque publication.
         // Pour publier une mise à jour : augmenter les deux versionCode puis pousser sur GitHub
-        // (publication automatique par .github/workflows/release.yml, étiquette v1.5.5.1).
+        // (publication automatique par .github/workflows/release.yml, étiquette v1.6.0.1).
         // Version prudente (tout interprété, -Pprudent=true) : numéro au-dessus de la rapide, pour
         // pouvoir l'installer par-dessus en cas d'anomalie du compilateur.
         val prudent = (project.findProperty("prudent") as String?) == "true"
-        versionCode = if (prudent) 82 else 81
-        versionName = if (prudent) "1.5.5.1-prudente" else "1.5.5.1-rapide"
+        versionCode = if (prudent) 84 else 83
+        versionName = if (prudent) "1.6.0.1-prudente" else "1.6.0.1-rapide"
+        // Bêta (branche beta, -Pbeta=<commit>, voir docs/BETA.md) : le commit s'ajoute au nom de
+        // version (« 1.4.2-rapide-beta-6eb3b1d ») pour que l'appli reconnaisse la bêta installée.
+        (project.findProperty("beta") as String?)?.takeIf { it.isNotBlank() }?.let { versionNameSuffix = "-beta-$it" }
         manifestPlaceholders["safeMode"] = prudent.toString()
     }
 

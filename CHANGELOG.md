@@ -2,6 +2,66 @@
 
 🇫🇷 Français, puis 🇬🇧 English.
 
+## 1.6.0.1
+
+### Version 1.6.0 du dépôt principal + nos correctifs
+
+* Reprise de la version **1.6.0** du dépôt principal (Mon frigo, programmes, Home Assistant,
+  son « compte », canal bêta, traductions allemandes).
+* Conserve nos correctifs : mise en veille par Android sans module, choix du dépôt des mises à
+  jour (notre dépôt par défaut) et canal bêta appliqué au dépôt choisi.
+* **Numéro de version** : `1.6.0.1` = version 1.6.0 du dépôt principal + notre propre correctif.
+
+🇬🇧
+
+### Version 1.6.0 of the main repository + our patches
+
+* Pulls in **1.6.0** from the main repository (My fridge, programmes, Home Assistant, "compte"
+  sound, beta channel, German translation fixes).
+* Keeps our patches: Android screen-off without a module, update repository selection (our
+  repository by default) and the beta channel applied to the selected repository.
+* **Version number**: `1.6.0.1` = version 1.6.0 of the main repository + our own patch.
+
+## 1.6.0
+
+### Mon frigo, programmes et Home Assistant
+
+* **Mon frigo** (en français seulement) : touche ce que tu as, rayon par rayon, et l'appli montre
+  les recettes dont tous les ingrédients sont sélectionnés, puis celles où il manque une ou deux
+  choses. Accès depuis l'accueil, où les favoris restent à un appui. Merci à @pierredf31-tech
+  (PR #24), d'après Bae best bae cuisine (@rhaiza93).
+* **Programmes** : garde le doigt sur − ou + pour changer la durée plus vite. L'heure de fin estimée
+  s'affiche sous la durée, préchauffage compris. Merci à @miguelangellv (PR #18).
+* **Home Assistant** : une carte pour le tableau de bord, avec la recette guidée, le bol et la
+  balance. Elle lit les capteurs et n'envoie rien au robot. Installation dans
+  [docs/HOME-ASSISTANT.md](https://github.com/Tidusneo/camybrith-cooking/blob/main/docs/HOME-ASSISTANT.md).
+  Merci à @pierredf31-tech (PR #25).
+* **Son « compte »** (facultatif, à fournir toi-même) : un compte à rebours qui se termine pile avec
+  le programme. Voir
+  [les sons personnels](https://github.com/Tidusneo/camybrith-cooking/blob/main/personnalisation/sons/LISEZMOI.md).
+* **Recevoir les bêtas** : une option dans *Réglages › Mises à jour* pour essayer les nouveautés
+  avant tout le monde. Désactivée par défaut.
+* **Allemand** : traductions corrigées. Merci à @theTitanhunter (PR #27).
+
+🇬🇧
+
+### My fridge, programmes and Home Assistant
+
+* **My fridge** (French only for now): pick what you have, aisle by aisle, and see the recipes whose
+  ingredients are all selected, then those missing one or two things. It opens from the home screen,
+  where favourites stay one tap away. Thanks to @pierredf31-tech (PR #24), adapted from Bae best bae
+  cuisine (@rhaiza93).
+* **Programmes**: hold − or + to change the duration faster. The estimated end time is shown below
+  the duration, preheating included. Thanks to @miguelangellv (PR #18).
+* **Home Assistant**: a dashboard card with the guided recipe, the bowl and the scale. It reads the
+  sensors and sends nothing to the robot. Setup in
+  [docs/HOME-ASSISTANT.en.md](https://github.com/Tidusneo/camybrith-cooking/blob/main/docs/HOME-ASSISTANT.en.md).
+  Thanks to @pierredf31-tech (PR #25).
+* **"compte" sound** (optional, bring your own): a countdown that ends exactly with the programme. See
+  [custom sounds](https://github.com/Tidusneo/camybrith-cooking/blob/main/personnalisation/README.en.md).
+* **Get beta versions**: an option in the update settings to try new features early. Off by default.
+* **German**: corrected translations. Thanks to @theTitanhunter (PR #27).
+
 ## 1.5.5.1
 
 ### Mise en veille sans module, mises à jour
@@ -21,6 +81,7 @@
 * **Updates**: the app now checks our own GitHub repository (M0P) by default and offers its latest
   release; the main repository remains selectable.
 * **Version number**: `1.5.5.1` = version 1.5.5 of the main repository + our own patch.
+
 
 ## 1.5.5
 
