@@ -22,6 +22,7 @@ import app.toque.recipes.FileImport
 import app.toque.ToqueApp
 import app.toque.core.i18n.I18n
 import app.toque.core.i18n.tr
+import app.toque.core.machine.EndCue
 import app.toque.core.machine.EventType
 import app.toque.core.machine.JobKind
 import app.toque.core.machine.JobSpec
@@ -71,6 +72,10 @@ class MainActivity : Activity() {
     /** Poids en attente de confirmation : un changement ne réveille qu'après deux lectures d'accord. */
     private var pendingWeightG = Int.MIN_VALUE
     private var lastLidOpen: Boolean? = null
+    /** Son « compte » : il part quand il reste sa durée, pour finir pile avec le programme. */
+    private val endCue = EndCue()
+    /** Le son « compte » est parti pendant le programme en cours. */
+    private var cuePlayed = false
     private val sleepCheck = object : Runnable {
         override fun run() {
             val min = prefs.screenSleepMin
@@ -265,10 +270,10 @@ class MainActivity : Activity() {
             prefs.lastUpdateCheck = System.currentTimeMillis()
             Thread {
                 try {
-                    val u = Updater(this)
-                    val r = u.latest()
-                    if (u.isNewer(r)) main.post {
-                        toast(tr("Nouvelle version disponible : %s", r.version) + " · " + tr("Réglages") + " › " + tr("Mises à jour"), Ui.OK)
+                    val r = Updater(this).check(prefs.betaUpdates)
+                    if (r != null) main.post {
+                        val name = if (r.beta) tr("%s bêta (%s)", r.version, r.commit.take(7)) else r.version
+                        toast(tr("Nouvelle version disponible : %s", name) + " · " + tr("Réglages") + " › " + tr("Mises à jour"), Ui.OK)
                     }
                 } catch (_: Exception) {
                 }
@@ -353,6 +358,23 @@ class MainActivity : Activity() {
         topBar.update(s)
         machineBar.update(s)
         stack.lastOrNull()?.onSnapshot(s)
+        countdown(s)
+    }
+
+    private fun countdown(s: Snapshot) {
+        val length = if (prefs.sound) sounds.lengthMs(Sounds.Kind.COUNTDOWN) else null
+        when (val act = endCue.update(s, length)) {
+            is EndCue.Action.Start -> {
+                cuePlayed = true
+                app.log.write("sons", "compte : départ, reste ${s.remainingMs} ms sur ${s.totalMs} ms")
+                sounds.playFrom(Sounds.Kind.COUNTDOWN, act.offsetMs)
+            }
+            EndCue.Action.Stop -> {
+                app.log.write("sons", "compte : coupé (${s.jobState.ifEmpty { "plus de programme" }}, reste ${s.remainingMs} ms)")
+                sounds.stop(Sounds.Kind.COUNTDOWN)
+            }
+            EndCue.Action.None -> Unit
+        }
     }
 
     override fun onResume() {
@@ -544,7 +566,7 @@ class MainActivity : Activity() {
         if (e.type !in QUIET_EVENTS) wakeScreen(e.type.name)
         current?.onEvent(e)
         when (e.type) {
-            EventType.JOB_STARTED -> sound(Sounds.Kind.START)
+            EventType.JOB_STARTED -> { cuePlayed = false; sound(Sounds.Kind.START) }
             EventType.PREHEAT_DONE -> {
                 sound(Sounds.Kind.WEIGH_OK)
                 if (snapshot.kind == JobKind.STEAM) {
@@ -557,7 +579,13 @@ class MainActivity : Activity() {
                     toast(tr("Préchauffage terminé"), Ui.OK)
                 }
             }
-            EventType.JOB_FINISHED -> sound(Sounds.Kind.END)
+            EventType.JOB_FINISHED -> {
+                sound(Sounds.Kind.END)
+                val length = sounds.lengthMs(Sounds.Kind.COUNTDOWN)
+                if (!cuePlayed && Sounds.Kind.COUNTDOWN in sounds.custom)
+                    app.log.write("sons", "compte : pas joué (son ${length ?: "?"} ms, programme ${snapshot.totalMs} ms, sons ${if (prefs.sound) "activés" else "coupés"})")
+                cuePlayed = false
+            }
             EventType.FAULT -> { sound(Sounds.Kind.ALERT); toast(e.message, Ui.DANGER) }
             EventType.LID_OPENED -> if (snapshot.busy || snapshot.state != null) toast(tr("Couvercle ouvert : pause"), Ui.WARN)
             EventType.JOB_PAUSED -> if (e.message != PauseReason.USER.label) { sound(Sounds.Kind.PAUSE); toast(e.message, Ui.WARN) }
